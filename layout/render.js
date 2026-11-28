@@ -25,34 +25,46 @@ function renderTemplate(template, values, filename) {
   });
 }
 
-function renderPage(page, content, templates) {
-  const isHome = page === 'index.html';
-  const isContact = page === 'kontakt/index.html';
-  const isLegal = page === 'impressum/index.html' || page === 'datenschutz/index.html';
-  const ctaHref = isContact ? '/' : '/kontakt';
-  const ctaText = isContact ? 'Zur Startseite' : 'Kontakt';
-  const header = renderTemplate(templates.header, {
+function renderHeader(page, templates, { isHome, isLegal, ctaHref, ctaText, contactDialog }) {
+  return renderTemplate(templates.header, {
     logo: isLegal ? '' : templates.logo,
     homeHref: isHome ? '#start' : '/',
     navPrefix: isHome ? '' : '/',
     eventsHref: isHome || page === 'termine/index.html' ? '#termine' : '/#termine',
     newsHref: isHome ? '#news' : '/#news',
     ctaHref,
-    ctaText: isContact ? 'Zur Startseite' : 'Kontakt',
+    ctaText,
+    contactDialog,
     contactCurrent: page === 'kontakt/index.html' ? ' aria-current="page"' : '',
     imprintCurrent: page === 'impressum/index.html' ? ' aria-current="page"' : '',
     privacyCurrent: page === 'datenschutz/index.html' ? ' aria-current="page"' : '',
     eventsCurrent: page === 'termine/index.html' ? ' aria-current="page"' : '',
   }, 'layout/header.html');
-  const footer = renderTemplate(templates.footer, {
+}
+
+function renderFooter(page, templates, { isHome, ctaHref, ctaText, contactDialog }) {
+  return renderTemplate(templates.footer, {
     logo: templates.logo,
     homeHref: isHome ? '#start' : '/',
     homeLabel: isHome ? 'Zurück nach oben' : 'Zurück zur Startseite',
     ctaHref,
     ctaText,
+    contactDialog,
     imprintCurrent: page === 'impressum/index.html' ? ' aria-current="page"' : '',
     privacyCurrent: page === 'datenschutz/index.html' ? ' aria-current="page"' : '',
   }, 'layout/footer.html');
+}
+
+function renderPage(page, content, templates) {
+  const isHome = page === 'index.html';
+  const isContact = page === 'kontakt/index.html';
+  const isLegal = page === 'impressum/index.html' || page === 'datenschutz/index.html';
+  const ctaHref = isContact ? '/' : '/kontakt';
+  const ctaText = isContact ? 'Zur Startseite' : 'Kontakt';
+  const contactDialog = isContact ? '' : ' data-contact-dialog="Kontakt &amp; Anfahrt"';
+  const context = { isHome, isLegal, ctaHref, ctaText, contactDialog };
+  const header = renderHeader(page, templates, context);
+  const footer = renderFooter(page, templates, context);
 
   content = replaceOnce(content, '<!-- layout:footer-style -->', `<style>${templates.footerStyle}</style>`, page);
   content = replaceOnce(content, '<!-- layout:header -->', header, page);

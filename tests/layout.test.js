@@ -42,11 +42,17 @@ for (const page of pages) {
     assert.match(header, /<span class="brand-stamp"><span>seit<\/span> <span>1984<\/span><\/span>/);
     assert.ok(header.includes(isContact ? '>Zur Startseite</a>' : '>Kontakt</a>'));
     assert.match(header, /<a class="mobile-menu-contact" href="[^"]+"[^>]*>(?:Kontakt|Zur Startseite)<\/a>/);
+    for (const className of ['header-cta', 'mobile-menu-contact']) {
+      const link = header.match(new RegExp(`<a class="${className}"[^>]*>`))[0];
+      assert.equal(link.includes('data-contact-dialog="Kontakt &amp; Anfahrt"'), !isContact);
+      assert.ok(link.includes(`href="${isContact ? '/' : '/kontakt'}"`));
+    }
     assert.equal(header.includes('href="/impressum" aria-current="page"'), page === 'impressum/index.html');
     assert.equal(header.includes('href="/datenschutz" aria-current="page"'), page === 'datenschutz/index.html');
     assert.equal(header.includes('href="#termine" aria-current="page"'), page === 'termine/index.html');
     assert.ok(footer.includes(isHome ? 'aria-label="Zurück nach oben"' : 'aria-label="Zurück zur Startseite"'));
     assert.ok(footer.includes(isContact ? '>Zur Startseite ' : '>Kontakt '));
+    assert.equal(footer.includes('data-contact-dialog="Kontakt &amp; Anfahrt"'), !isContact);
     assert.match(footer, /<span class="brand-association">Verein für dt\. Schäferhunde<\/span>\s*<span class="brand-local"><strong>Ortsgruppe Pyrbaum e\. V\.<\/strong><\/span>/);
     assert.match(footer, /<span class="brand-stamp"><span>seit<\/span> <span>1984<\/span><\/span>/);
     assert.equal(footer.includes('href="/impressum" aria-current="page"'), page === 'impressum/index.html');
@@ -94,6 +100,14 @@ test('mobile layout moves contact into the menu and removes footer extras', () =
   assert.match(footer, /\.site-footer \{\s*flex-direction: row;\s*align-items: center;\s*justify-content: space-between;/);
   assert.match(footer, /\.footer-links \{\s*flex-direction: column;\s*align-items: flex-end;\s*align-self: center;\s*flex-shrink: 0;\s*gap: 0;/);
   assert.match(footer, /\.footer-links a:not\(\.footer-contact\) \{\s*min-height: 30px;/);
+});
+
+test('mobile header keeps the menu beside the brand', () => {
+  const base = read('css/base.css');
+  assert.doesNotMatch(base, /flex-wrap:\s*wrap/);
+  assert.doesNotMatch(base, /flex-basis:\s*100%/);
+  assert.match(base, /@media \(width <= 480px\)[\s\S]*?\.site-header \.site-menu \{\s*flex-shrink: 0;/);
+  assert.match(base, /@media \(width <= 380px\)[\s\S]*?\.site-header \.brand-stamp \{\s*display: none;/);
 });
 
 test('sport dialog has an initial heading and links retain their visible labels', () => {
@@ -186,7 +200,7 @@ test('all events link opens the full events dialog and preserves modified clicks
   assert.equal(bodyClasses.has('events-dialog-open'), false);
 });
 
-test('legal links open and close a modal while preserving modified clicks', () => {
+test('legal and contact links open and close a modal while preserving modified clicks', () => {
   const handlers = {};
   const bodyClasses = new Set();
   const heading = {};
@@ -200,9 +214,10 @@ test('legal links open and close a modal while preserving modified clicks', () =
     close() { this.open = false; handlers.close(); },
     addEventListener(type, listener) { handlers[type] = listener; },
   };
-  const links = ['Impressum', 'Impressum', 'Datenschutz', 'Datenschutz'].map((title) => ({
+  const links = ['Impressum', 'Impressum', 'Datenschutz', 'Datenschutz', 'Kontakt', 'Kontakt', 'Kontakt'].map((title) => ({
     href: `https://example.org/${title.toLowerCase()}`,
     textContent: title,
+    dataset: title === 'Kontakt' ? { contactDialog: 'Kontakt & Anfahrt' } : {},
     addEventListener(type, listener) { this.click = listener; },
   }));
   const elements = {
@@ -214,7 +229,7 @@ test('legal links open and close a modal while preserving modified clicks', () =
   const document = {
     querySelector: (selector) => elements[selector],
     querySelectorAll: (selector) => {
-      assert.equal(selector, '[data-imprint-dialog], [data-privacy-dialog]');
+      assert.equal(selector, '[data-imprint-dialog], [data-privacy-dialog], [data-contact-dialog]');
       return links;
     },
     body: { classList: {
@@ -231,8 +246,8 @@ test('legal links open and close a modal while preserving modified clicks', () =
     link.click({ button: 0, preventDefault() { prevented = true; } });
     assert.equal(prevented, true);
     assert.equal(frame.src, link.href);
-    assert.equal(heading.textContent, link.textContent);
-    assert.equal(frame.title, link.textContent);
+    assert.equal(heading.textContent, link.dataset.contactDialog || link.textContent);
+    assert.equal(frame.title, link.dataset.contactDialog || link.textContent);
     assert.equal(dialog.open, true);
     assert.equal(bodyClasses.has('imprint-dialog-open'), true);
 
