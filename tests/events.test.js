@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
 const { renderEvents } = require('../scripts/events');
-const { berlinToday, nextTraining, updateEvents } = require('../js/events');
+const { berlinToday, nextTraining, updateEvents, updateHeroEvents, formatGermanDate } = require('../js/events');
 const data = require('../termine.json');
 
 test('renders public events safely and rejects invalid input', () => {
@@ -62,4 +62,36 @@ test('shows empty state when all one-off events have passed', () => {
   updateEvents({ dataset: {}, nextElementSibling: empty, querySelectorAll: () => [past], appendChild() {} }, '2026-12-02');
   assert.equal(past.hidden, true);
   assert.equal(empty.hidden, false);
+});
+
+test('formats German dates and updates the hero with the next training and event', () => {
+  assert.equal(formatGermanDate('2026-12-12'), '12.12.2026');
+
+  const trainingTime = { textContent: '', dateTime: '' };
+  const trainingItem = {
+    dataset: {},
+    querySelector: () => trainingTime,
+  };
+  const eventTime = { textContent: '', dateTime: '' };
+  const eventItem = { hidden: true, querySelector: () => eventTime };
+  const root = { querySelector: (selector) =>
+    selector === '[data-hero-training]' ? trainingItem : eventItem,
+  };
+
+  const trainingCard = { dataset: { weekday: '3', exceptions: '2026-12-09' } };
+  const pastEvent = { dataset: { date: '2026-12-01' }, querySelector: () => ({ textContent: 'Vergangen' }) };
+  const nextEvent = { dataset: { date: '2026-12-12' }, querySelector: () => ({ textContent: 'Weihnachtsfeier' }) };
+  global.document = {
+    querySelector: () => trainingCard,
+    querySelectorAll: (selector) => selector === '.event-card[data-date]' ? [pastEvent, nextEvent] : [],
+  };
+
+  updateHeroEvents(root, '2026-12-03');
+
+  assert.equal(trainingTime.dateTime, '2026-12-16');
+  assert.equal(trainingTime.textContent, '16.12.2026 · 16:30–19:00 Uhr');
+  assert.equal(eventItem.hidden, false);
+  assert.equal(eventTime.dateTime, '2026-12-12');
+  assert.equal(eventTime.textContent, 'Weihnachtsfeier · 12.12.2026');
+  delete global.document;
 });

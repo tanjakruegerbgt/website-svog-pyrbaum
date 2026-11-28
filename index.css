@@ -131,22 +131,35 @@ h2 em {
   z-index: 1;
   background: var(--paper);
   color: var(--ink);
-  align-items: center;
-  gap: 13px;
-  padding: 16px 21px;
+  align-items: stretch;
+  width: min(420px, 44%);
   display: flex;
   position: absolute;
   bottom: 42px;
   right: 6.2%;
   box-shadow: 0 12px 35px #0f171233;
+  text-decoration: none;
+}
+.hero-next-item {
+  align-items: center;
+  gap: 13px;
+  padding: 16px 21px;
+  display: flex;
+  min-width: 0;
+  flex: 1;
+}
+.hero-next-item + .hero-next-item {
+  border-left: 1px solid #dfe3d6;
+}
+.hero-next-item > span:last-child {
+  gap: 5px;
+  display: grid;
+  min-width: 0;
 }
 .note-icon {
   color: #879f3d;
   font-size: 23px;
-}
-.hero-note > span:last-child {
-  gap: 5px;
-  display: grid;
+  flex: 0 0 auto;
 }
 .hero-note strong {
   font-size: 11px;
@@ -154,6 +167,10 @@ h2 em {
 .hero-note small {
   color: var(--muted);
   font-size: 10px;
+  line-height: 1.35;
+}
+.hero-next-item[hidden] {
+  display: none;
 }
 .section-wrap {
   padding-left: 11.2%;
@@ -538,8 +555,11 @@ h2 em {
 }
 @media (width<=760px) {
   .hero {
+    flex-direction: column;
     align-items: flex-start;
+    gap: 29px;
     min-height: min(720px, 100svh - 72px);
+    padding-bottom: 25px;
   }
   .hero-image {
     object-position: calc(100% + clamp(0px, calc(760px - 100vw), 100px)) 47%;
@@ -552,7 +572,7 @@ h2 em {
   .hero-content {
     width: 88%;
     margin-left: 7%;
-    padding: 100px 0 150px;
+    padding: 100px 0 0;
   }
   .hero h1 {
     font-size: clamp(57px, 14vw, 82px);
@@ -562,9 +582,15 @@ h2 em {
     font-size: 13px;
   }
   .hero-note {
+    width: 90%;
+    margin-left: 7%;
+    position: relative;
+    bottom: auto;
+    left: auto;
+    right: auto;
+  }
+  .hero-next-item {
     padding: 13px 15px;
-    bottom: 25px;
-    right: 5%;
   }
   .section-wrap {
     padding-left: 7%;

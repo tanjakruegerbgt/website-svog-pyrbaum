@@ -110,6 +110,16 @@ test('mobile header keeps the menu beside the brand', () => {
   assert.match(base, /@media \(width <= 380px\)[\s\S]*?\.site-header \.brand-stamp \{\s*display: none;/);
 });
 
+test('mobile hero keeps the events card close to the actions', () => {
+  const styles = read('index.css');
+  assert.match(styles, /\.hero-intro \{[^}]*margin-bottom: 29px;/);
+  assert.match(styles, /@media \(width<=760px\) \{\s*\.hero \{\s*flex-direction: column;\s*align-items: flex-start;\s*gap: 29px;/);
+  assert.match(styles, /@media \(width<=760px\)[\s\S]*?\.hero-content \{[^}]*padding: 100px 0 0;/);
+  assert.match(styles, /@media \(width<=760px\)[\s\S]*?\.hero-note \{[^}]*position: relative;\s*bottom: auto;/);
+  assert.match(styles, /@media \(width<=760px\)[\s\S]*?\.hero-content \{[^}]*margin-left: 7%;/);
+  assert.match(styles, /@media \(width<=760px\)[\s\S]*?\.hero-note \{[^}]*margin-left: 7%;/);
+});
+
 test('sport dialog has an initial heading and links retain their visible labels', () => {
   const html = read('index.html');
   assert.match(html, /<h2 id="sport-dialog-title">Informationen zum Hundesport<\/h2>/);
@@ -120,6 +130,9 @@ test('sport dialog has an initial heading and links retain their visible labels'
 
 test('termine labels use the same presentation as other section labels', () => {
   const home = read('index.html');
+  assert.match(home, /<a class="hero-note" href="#termine" data-hero-events aria-label="Zu den nächsten Terminen">/);
+  assert.match(home, /<strong>Nächstes Training<\/strong>/);
+  assert.match(home, /<strong>Nächster Vereinstermin<\/strong>/);
   assert.match(home, /<div class="section-heading">\s*<div>\s*<p class="eyebrow eyebrow-dark"><span aria-hidden="true"><\/span> TERMINE<\/p>\s*<h2 id="events-title">Das steht <em>an\.<\/em><\/h2>\s*<\/div>\s*<p class="section-heading-copy">\s*Training, Veranstaltungen und Gelegenheiten zum Zusammensein\.\s*<\/p>\s*<\/div>/);
   assert.match(read('termine/index.html'), /<p class="events-eyebrow"><span aria-hidden="true"><\/span> TERMINE<\/p>/);
   assert.match(home, /<section class="events-section events-preview" id="termine"/);
