@@ -1,12 +1,4 @@
-const pages = [
-  'index.html',
-  'datenschutz/index.html',
-  'igp/index.html',
-  'impressum/index.html',
-  'kontakt/index.html',
-  'rally-obedience/index.html',
-  'termine/index.html',
-];
+const { getPageDefinition, pages } = require('./pages');
 
 function replaceOnce(content, marker, value, filename) {
   const parts = content.split(marker);
@@ -56,9 +48,10 @@ function renderFooter(page, templates, { isHome, ctaHref, ctaText, contactDialog
 }
 
 function renderPage(page, content, templates) {
-  const isHome = page === 'index.html';
-  const isContact = page === 'kontakt/index.html';
-  const isLegal = page === 'impressum/index.html' || page === 'datenschutz/index.html';
+  const definition = getPageDefinition(page);
+  const isHome = definition.kind === 'home';
+  const isContact = definition.kind === 'contact';
+  const isLegal = definition.kind === 'legal';
   const ctaHref = isContact ? '/' : '/kontakt';
   const ctaText = isContact ? 'Zur Startseite' : 'Kontakt';
   const contactDialog = isContact ? '' : ' data-contact-dialog="Kontakt &amp; Anfahrt"';
@@ -66,6 +59,10 @@ function renderPage(page, content, templates) {
   const header = renderHeader(page, templates, context);
   const footer = renderFooter(page, templates, context);
 
+  const pageStyles = definition.styles
+    .map((style) => `<link rel="stylesheet" href="/${style}" />`)
+    .join('\n    ');
+  content = replaceOnce(content, '<!-- layout:page-styles -->', pageStyles, page);
   content = replaceOnce(content, '<!-- layout:footer-style -->', `<style>${templates.footerStyle}</style>`, page);
   content = replaceOnce(content, '<!-- layout:header -->', header, page);
   return replaceOnce(content, '<!-- layout:footer -->', footer, page);

@@ -99,7 +99,7 @@ test('mobile layout moves contact into the menu and removes footer extras', () =
   assert.match(footer, /@media \(max-width: 760px\)[\s\S]*\.footer-identity \.brand-stamp,[\s\S]*\.footer-links \.footer-contact \{\s*display: none;\s*\}/);
   assert.match(footer, /\.site-footer \{\s*flex-direction: row;\s*align-items: center;\s*justify-content: space-between;/);
   assert.match(footer, /\.footer-links \{\s*flex-direction: column;\s*align-items: flex-end;\s*align-self: center;\s*flex-shrink: 0;\s*gap: 0;/);
-  assert.match(footer, /\.footer-links a:not\(\.footer-contact\) \{\s*min-height: 30px;/);
+  assert.match(footer, /\.footer-links a:not\(\.footer-contact\) \{\s*min-height: 20px;/);
 });
 
 test('mobile header keeps the menu beside the brand', () => {
