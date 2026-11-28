@@ -41,6 +41,7 @@ for (const page of pages) {
     assert.match(header, /<span class="brand-association">Verein für dt\. Schäferhunde<\/span>\s*<span class="brand-local"><strong>Ortsgruppe Pyrbaum e\. V\.<\/strong><\/span>/);
     assert.match(header, /<span class="brand-stamp"><span>seit<\/span> <span>1984<\/span><\/span>/);
     assert.ok(header.includes(isContact ? '>Zur Startseite</a>' : '>Kontakt</a>'));
+    assert.match(header, /<a class="mobile-menu-contact" href="[^"]+"[^>]*>(?:Kontakt|Zur Startseite)<\/a>/);
     assert.equal(header.includes('href="/impressum" aria-current="page"'), page === 'impressum/index.html');
     assert.equal(header.includes('href="/datenschutz" aria-current="page"'), page === 'datenschutz/index.html');
     assert.equal(header.includes('href="#termine" aria-current="page"'), page === 'termine/index.html');
@@ -83,6 +84,16 @@ test('shared and page styles do not depend on generated Astro scopes', () => {
   for (const style of styles) {
     assert.doesNotMatch(read(style), /data-astro-cid-/);
   }
+});
+
+test('mobile layout moves contact into the menu and removes footer extras', () => {
+  const base = read('css/base.css');
+  const footer = read('layout/footer.css');
+  assert.match(base, /@media \(max-width: 760px\)[\s\S]*\.header-cta \{\s*display: none;\s*\}[\s\S]*\.mobile-menu-contact \{\s*display: flex;\s*\}/);
+  assert.match(footer, /@media \(max-width: 760px\)[\s\S]*\.footer-identity \.brand-stamp,[\s\S]*\.footer-links \.footer-contact \{\s*display: none;\s*\}/);
+  assert.match(footer, /\.site-footer \{\s*flex-direction: row;\s*align-items: center;\s*justify-content: space-between;/);
+  assert.match(footer, /\.footer-links \{\s*flex-direction: column;\s*align-items: flex-end;\s*align-self: center;\s*flex-shrink: 0;\s*gap: 0;/);
+  assert.match(footer, /\.footer-links a:not\(\.footer-contact\) \{\s*min-height: 30px;/);
 });
 
 test('sport dialog has an initial heading and links retain their visible labels', () => {

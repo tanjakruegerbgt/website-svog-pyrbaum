@@ -39,6 +39,7 @@ function renderPage(page, content, templates) {
     newsHref: isHome ? '#news' : '/#news',
     ctaHref,
     ctaText: isContact ? 'Zur Startseite' : 'Kontakt',
+    contactCurrent: page === 'kontakt/index.html' ? ' aria-current="page"' : '',
     imprintCurrent: page === 'impressum/index.html' ? ' aria-current="page"' : '',
     privacyCurrent: page === 'datenschutz/index.html' ? ' aria-current="page"' : '',
     eventsCurrent: page === 'termine/index.html' ? ' aria-current="page"' : '',

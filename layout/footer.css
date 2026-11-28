@@ -78,15 +78,33 @@
     padding-right: max(6.2%, 50% - 675px);
   }
 }
-@media (width<=760px) {
+@media (max-width: 760px) {
   .site-footer {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 14px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
     padding: 28px 5%;
   }
+  .footer-identity .brand-stamp,
+  .footer-links .footer-contact {
+    display: none;
+  }
+  .footer-identity,
+  .footer-brand {
+    min-width: 0;
+  }
   .footer-links {
-    gap: 2px 20px;
+    flex-direction: column;
+    align-items: flex-end;
+    align-self: center;
+    flex-shrink: 0;
+    gap: 0;
+    margin-left: 0;
+  }
+  .footer-links a:not(.footer-contact) {
+    min-height: 20px;
+    justify-content: flex-end;
   }
   .site-footer .brand-mark {
     width: 34px;
