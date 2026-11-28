@@ -3,11 +3,11 @@ const imprintTitle = document.querySelector('#imprint-dialog-title');
 const imprintContent = document.querySelector('.imprint-dialog-content');
 const imprintClose = document.querySelector('.imprint-dialog-close');
 
-for (const link of document.querySelectorAll('[data-imprint-dialog], [data-privacy-dialog]')) {
+for (const link of document.querySelectorAll('[data-imprint-dialog], [data-privacy-dialog], [data-contact-dialog]')) {
   link.addEventListener('click', (event) => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    imprintTitle.textContent = link.textContent.trim();
+    imprintTitle.textContent = link.dataset.contactDialog || link.textContent.trim();
     imprintContent.title = imprintTitle.textContent;
     imprintContent.src = link.href;
     imprintDialog.showModal();

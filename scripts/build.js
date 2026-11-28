@@ -1,11 +1,14 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { pages, renderPage } = require('../layout/render');
+const { pageDefinitions } = require('../layout/pages');
 const { renderNews } = require('./news');
 const { renderEvents } = require('./events');
 
 const root = path.resolve(__dirname, '..');
-const pageDirectories = pages.slice(1).map((page) => page.split('/')[0]);
+const pageDirectories = pageDefinitions
+  .map((page) => page.path.split('/')[0])
+  .filter((directory, index, directories) => directory !== 'index.html' && directories.indexOf(directory) === index);
 const directories = [...pageDirectories, 'images', 'css', 'js'];
 const files = [
   'index.css', 'icon.svg', 'favicon.ico', 'favicon.svg', 'robots.txt',
@@ -23,6 +26,14 @@ function addBasePath(content, basePath) {
   );
 }
 
+function replaceMarker(content, marker, value, page) {
+  const parts = content.split(marker);
+  if (parts.length !== 2) {
+    throw new Error(`${page}: expected exactly one ${marker}`);
+  }
+  return parts[0] + value + parts[1];
+}
+
 function build(output = path.join(root, 'dist'), basePath = process.env.SITE_BASE_PATH || '') {
   const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
   const templates = {
@@ -35,29 +46,10 @@ function build(output = path.join(root, 'dist'), basePath = process.env.SITE_BAS
   const events = renderEvents(JSON.parse(read('termine.json')));
   const rendered = pages.map((page) => {
     let content = read(page);
-    if (page === 'index.html') {
-      const marker = '<!-- news:articles -->';
-      const parts = content.split(marker);
-      if (parts.length !== 2) {
-        throw new Error(`${page}: expected exactly one ${marker}`);
-      }
-      content = parts[0] + news + parts[1];
-    }
-    if (page === 'index.html' || page === 'termine/index.html') {
-      const marker = '<!-- events:list -->';
-      const parts = content.split(marker);
-      if (parts.length !== 2) {
-        throw new Error(`${page}: expected exactly one ${marker}`);
-      }
-      content = parts[0] + events + parts[1];
-    }
-    if (page === 'index.html') {
-      const marker = '<!-- events:dialog-list -->';
-      const parts = content.split(marker);
-      if (parts.length !== 2) {
-        throw new Error(`${page}: expected exactly one ${marker}`);
-      }
-      content = parts[0] + events + parts[1];
+    const definition = pageDefinitions.find((candidate) => candidate.path === page);
+    const replacements = { news, events };
+    for (const { marker, value } of definition.markers || []) {
+      content = replaceMarker(content, marker, replacements[value], page);
     }
     return [page, renderPage(page, content, templates)];
   });
