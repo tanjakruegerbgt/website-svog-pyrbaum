@@ -65,7 +65,7 @@ Einzelne Veranstaltungen werden unter `events` eingetragen:
   "title": "Sommerfest",
   "date": "2027-07-10",
   "details": "Beginn: 15:00 Uhr",
-  "location": "Trainingsplatz Pyrbaum"
+  "location": "Trainingsplatz Pyrbaum - Dennenlohe"
 }
 ```
 

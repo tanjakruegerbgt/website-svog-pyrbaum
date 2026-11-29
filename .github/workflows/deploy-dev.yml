@@ -57,7 +57,7 @@ jobs:
             dev-pages
 
           cd dev-pages
-          git switch --orphan gh-pages
+          git switch --orphan "deploy-${GITHUB_RUN_ID}"
           git rm -rf . >/dev/null 2>&1 || true
           cp -R ../dist/. .
           touch .nojekyll
@@ -71,4 +71,4 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Deploy ${DEPLOY_BRANCH} to dev Pages"
-          git push origin gh-pages --force
+          git push origin HEAD:gh-pages --force

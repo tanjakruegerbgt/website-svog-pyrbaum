@@ -110,6 +110,27 @@ test('mobile header keeps the menu beside the brand', () => {
   assert.match(base, /@media \(width <= 380px\)[\s\S]*?\.site-header \.brand-stamp \{\s*display: none;/);
 });
 
+test('shared header remains sticky and leaves room for anchor targets', () => {
+  const base = read('css/base.css');
+  assert.match(base, /--header-height: 82px;[\s\S]*scroll-padding-top: var\(--header-height\);/);
+  assert.match(base, /\.site-header \{\s*position: sticky;\s*top: 0;\s*z-index: 10;\s*background: var\(--paper\);/);
+  assert.match(base, /@media \(width <= 760px\) \{\s*:root \{\s*--header-height: 72px;/);
+  assert.match(base, /\.site-menu nav \{[^}]*max-height: calc\(100dvh - var\(--header-height\) - 10px\);\s*overflow-y: auto;/);
+});
+
+test('header menu closes when a navigation link is selected', () => {
+  let click;
+  const menu = {
+    open: true,
+    querySelector: () => ({ addEventListener: (type, handler) => { click = handler; } }),
+  };
+  vm.runInNewContext(read('js/header.js'), { document: { querySelector: () => menu } });
+  click({ target: { closest: () => null } });
+  assert.equal(menu.open, true);
+  click({ target: { closest: () => ({}) } });
+  assert.equal(menu.open, false);
+});
+
 test('mobile hero keeps the events card close to the actions', () => {
   const styles = read('index.css');
   assert.match(styles, /\.hero-intro \{[^}]*margin-bottom: 29px;/);
