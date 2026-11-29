@@ -4,6 +4,12 @@ const { renderEvents } = require('../scripts/events');
 const { berlinToday, nextTraining, updateEvents, updateHeroEvents, formatGermanDate } = require('../js/events');
 const data = require('../termine.json');
 
+test('renders the updated Christmas party and annual meeting details', () => {
+  const html = renderEvents(data);
+  assert.match(html, /<h3>Weihnachtsfeier<\/h3><p>Beginn: 15:00 Uhr · Abendessen: 18:00 Uhr<\/p><p>Vereinsheim Pyrbaum - Dennenlohe<\/p>/);
+  assert.match(html, /<h3>Jahreshauptversammlung<\/h3><p>18:30 Uhr<\/p><p>Vereinsheim Pyrbaum - Dennenlohe<\/p>/);
+});
+
 test('renders public events safely and rejects invalid input', () => {
   const html = renderEvents({
     ...data,

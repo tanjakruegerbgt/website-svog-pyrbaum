@@ -5,6 +5,8 @@
   --lime: #d3ef73;
   --paper: #f6f5f0;
   --muted: #686c62;
+  --header-height: 82px;
+  scroll-padding-top: var(--header-height);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   font-family: Arial, Helvetica, sans-serif;
@@ -111,10 +113,14 @@ main a {
 }
 
 .site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--paper);
   justify-content: space-between;
   align-items: center;
   gap: 30px;
-  min-height: 82px;
+  min-height: var(--header-height);
   padding: 0 6.2%;
   display: flex;
 }
@@ -231,6 +237,8 @@ main a {
   top: calc(100% + 10px);
   right: 0;
   min-width: 210px;
+  max-height: calc(100dvh - var(--header-height) - 10px);
+  overflow-y: auto;
   padding: 7px;
   border: 1px solid #e3e5dc;
   background: var(--paper);
@@ -273,9 +281,12 @@ main a {
 }
 
 @media (width <= 760px) {
+  :root {
+    --header-height: 72px;
+  }
+
   .site-header {
     gap: 12px;
-    min-height: 72px;
     padding: 0 5%;
   }
 
