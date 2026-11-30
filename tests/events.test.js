@@ -16,6 +16,8 @@ test('renders public events safely and rejects invalid input', () => {
     events: [{ title: '<script>', date: '2026-12-12', details: '15 Uhr', location: 'Ort' }],
   }, [{ name: 'Winterpause', start: '2026-12-23', end: '2027-01-06' }]);
   assert.match(html, /&lt;script&gt;/);
+  assert.match(html, /TRAININGSPAUSE/);
+  assert.match(html, /<h3>Winterpause<\/h3><p>Beginn: 23\.12\.2026<\/p><p>Ende: 06\.01\.2027<\/p>/);
   assert.throws(() => renderEvents({ ...data, events: [{ ...data.events[0], date: '2026-02-30' }] }), /valid date/);
   assert.throws(() => renderEvents(data, [{ name: 'Pause', start: '2026-12-24', end: '2026-12-23' }]), /valid start and end/);
   assert.throws(() => renderEvents({ ...data, events: [{ ...data.events[0], title: '' }] }), /title/);
@@ -57,6 +59,26 @@ test('sorts upcoming dates, retains today, applies limit and hides past exceptio
   assert.equal(past.hidden, true);
   assert.equal(training.hidden, true);
   assert.equal(training.next.dateTime, '2026-12-16');
+  assert.equal(empty.hidden, true);
+});
+
+test('sorts and hides training pauses by their date range', () => {
+  const pastPause = card({ pauseStart: '2026-11-20', pauseEnd: '2026-11-30' });
+  const activePause = card({ pauseStart: '2026-12-02', pauseEnd: '2027-01-06' });
+  const event = card({ date: '2026-12-12' });
+  const ordered = [];
+  const empty = {};
+  const list = {
+    dataset: {}, nextElementSibling: empty,
+    querySelectorAll: () => [event, activePause, pastPause],
+    appendChild: (element) => ordered.push(element),
+  };
+
+  updateEvents(list, '2026-12-03');
+
+  assert.deepEqual(ordered, [activePause, event]);
+  assert.equal(pastPause.hidden, true);
+  assert.equal(activePause.hidden, false);
   assert.equal(empty.hidden, true);
 });
 

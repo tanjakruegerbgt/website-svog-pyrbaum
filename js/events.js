@@ -39,6 +39,11 @@ function updateEvents(list, today) {
       next.dateTime = date;
       next.textContent = `Nächster Termin: ${day}.${month}.${year}`;
       next.hidden = false;
+    } else if (card.dataset.pauseStart !== undefined) {
+      date = card.dataset.pauseStart;
+      card.hidden = card.dataset.pauseEnd < today;
+      if (!card.hidden) upcoming.push({ card, date });
+      continue;
     }
     card.hidden = date < today;
     if (!card.hidden) upcoming.push({ card, date });

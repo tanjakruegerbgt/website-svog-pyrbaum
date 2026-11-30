@@ -58,6 +58,9 @@
   border-left: 4px solid #a0b85e;
   padding: 24px;
 }
+.event-card[data-weekday] {
+  border-left-color: #536a3a;
+}
 .event-card[hidden],
 .event-next[hidden],
 .events-empty[hidden] {
@@ -93,6 +96,13 @@
 }
 .event-content p {
   margin: 4px 0;
+}
+.event-pause {
+  border-left-color: #8b7764;
+  background: #f7f3ed;
+}
+.event-pause .event-date > span {
+  color: #795f49;
 }
 .events-link {
   display: inline-block;
