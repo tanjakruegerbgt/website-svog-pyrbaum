@@ -6,13 +6,24 @@ function berlinToday(now = new Date()) {
   return `${values.year}-${values.month}-${values.day}`;
 }
 
-function nextTraining(today, weekday, exceptions) {
+function nextTraining(today, weekday, pauses) {
   const date = new Date(`${today}T00:00:00Z`);
   date.setUTCDate(date.getUTCDate() + (weekday - date.getUTCDay() + 7) % 7);
-  while (exceptions.includes(date.toISOString().slice(0, 10))) {
-    date.setUTCDate(date.getUTCDate() + 7);
+  while (true) {
+    const current = date.toISOString().slice(0, 10);
+    const pause = pauses.find((value) => typeof value === 'string'
+      ? value === current
+      : current >= value.start && current <= value.end);
+    if (!pause) return current;
+    const end = typeof pause === 'string' ? current : pause.end;
+    date.setTime(new Date(`${end}T00:00:00Z`).getTime());
+    date.setUTCDate(date.getUTCDate() + 1);
+    date.setUTCDate(date.getUTCDate() + (weekday - date.getUTCDay() + 7) % 7);
   }
-  return date.toISOString().slice(0, 10);
+}
+
+function readPauses(card) {
+  return JSON.parse(card.dataset.pauses || '[]');
 }
 
 function updateEvents(list, today) {
@@ -21,19 +32,13 @@ function updateEvents(list, today) {
   for (const card of cards) {
     let date = card.dataset.date;
     if (card.dataset.weekday !== undefined) {
-      const exceptions = card.dataset.exceptions.split(',').filter(Boolean);
-      date = nextTraining(today, Number(card.dataset.weekday), exceptions);
+      const pauses = readPauses(card);
+      date = nextTraining(today, Number(card.dataset.weekday), pauses);
       const next = card.querySelector('.event-next');
       const [year, month, day] = date.split('-');
       next.dateTime = date;
       next.textContent = `Nächster Termin: ${day}.${month}.${year}`;
       next.hidden = false;
-      const exceptionNote = card.querySelector('[data-training-exceptions]');
-      if (exceptionNote) {
-        const upcomingExceptions = exceptions.filter((value) => value >= today).sort();
-        exceptionNote.hidden = upcomingExceptions.length === 0;
-        exceptionNote.textContent = `Kein Training am: ${upcomingExceptions.map((value) => value.split('-').reverse().join('.')).join(', ')}`;
-      }
     }
     card.hidden = date < today;
     if (!card.hidden) upcoming.push({ card, date });
@@ -60,9 +65,9 @@ function updateHeroEvents(root, today) {
     const training = root.querySelector('[data-hero-training]');
     const time = training?.querySelector('time');
     const weekday = Number(trainingCard.dataset.weekday);
-    const exceptions = trainingCard.dataset.exceptions.split(',').filter(Boolean);
+    const pauses = readPauses(trainingCard);
     if (time) {
-      const date = nextTraining(today, weekday, exceptions);
+      const date = nextTraining(today, weekday, pauses);
       time.dateTime = date;
       time.textContent = `${formatGermanDate(date)} · 16:30–19:00 Uhr`;
     }

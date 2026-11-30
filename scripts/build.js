@@ -14,7 +14,7 @@ const files = [
   'index.css', 'icon.svg', 'favicon.ico', 'favicon.svg', 'robots.txt',
   'icon.png', '404.html', 'site.webmanifest',
 ];
-const inputs = [...pages, 'layout', ...directories, ...files, 'news.json', 'termine.json'];
+const inputs = [...pages, 'layout', ...directories, ...files, 'news.json', 'termine.json', 'training-pauses.json'];
 
 function addBasePath(content, basePath) {
   const segments = basePath.split('/').filter(Boolean);
@@ -43,7 +43,7 @@ function build(output = path.join(root, 'dist'), basePath = process.env.SITE_BAS
     footerStyle: read('layout/footer.css'),
   };
   const news = renderNews(JSON.parse(read('news.json')));
-  const events = renderEvents(JSON.parse(read('termine.json')));
+  const events = renderEvents(JSON.parse(read('termine.json')), JSON.parse(read('training-pauses.json')));
   const rendered = pages.map((page) => {
     let content = read(page);
     const definition = pageDefinitions.find((candidate) => candidate.path === page);

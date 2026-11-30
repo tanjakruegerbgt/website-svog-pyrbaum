@@ -47,11 +47,11 @@ test('builds and serves the static site, including updates', async (t) => {
     }
     if (page === 'index.html' || page === 'termine/index.html') {
       source = source.replace('<!-- events:list -->',
-        renderEvents(JSON.parse(read('termine.json'))));
+        renderEvents(JSON.parse(read('termine.json')), JSON.parse(read('training-pauses.json'))));
     }
     if (page === 'index.html') {
       source = source.replace('<!-- events:dialog-list -->',
-        renderEvents(JSON.parse(read('termine.json'))));
+        renderEvents(JSON.parse(read('termine.json')), JSON.parse(read('training-pauses.json'))));
     }
     assert.equal(fs.readFileSync(path.join(output, page), 'utf8'),
       renderPage(page, source, templates));
