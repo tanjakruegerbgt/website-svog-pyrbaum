@@ -47,7 +47,15 @@ function renderEvents(data, pauses = []) {
   <div class="event-content"><h3>${escapeHtml(event.title)}</h3><p>${escapeHtml(event.details)}</p><p>${escapeHtml(event.location)}</p></div>
 </article>`;
   });
-  return [trainingCard, ...cards].join('\n');
+  const pauseCards = pauses.map((pause, index) => {
+    const [startYear, startMonth, startDay] = pause.start.split('-');
+    const [endYear, endMonth, endDay] = pause.end.split('-');
+    return `<article class="event-card event-pause" data-pause-start="${pause.start}" data-pause-end="${pause.end}">
+  <div class="event-date"><span>TRAININGSPAUSE</span><time datetime="${pause.start}">${startDay}.${startMonth}.${startYear} – ${endDay}.${endMonth}.${endYear}</time></div>
+  <div class="event-content"><h3>${escapeHtml(pause.name)}</h3><p>Beginn: ${startDay}.${startMonth}.${startYear}</p><p>Ende: ${endDay}.${endMonth}.${endYear}</p></div>
+</article>`;
+  });
+  return [trainingCard, ...cards, ...pauseCards].join('\n');
 }
 
 module.exports = { renderEvents, validatePauses };
