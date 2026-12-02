@@ -41,11 +41,18 @@ for (const page of pages) {
     assert.match(header, /<span class="brand-association">Verein für dt\. Schäferhunde<\/span>\s*<span class="brand-local"><strong>Ortsgruppe Pyrbaum e\. V\.<\/strong><\/span>/);
     assert.match(header, /<span class="brand-stamp"><span>seit<\/span> <span>1984<\/span><\/span>/);
     assert.ok(header.includes(isContact ? '>Zur Startseite</a>' : '>Kontakt</a>'));
+    assert.match(header, /<a class="mobile-menu-contact" href="[^"]+"[^>]*>(?:Kontakt|Zur Startseite)<\/a>/);
+    for (const className of ['header-cta', 'mobile-menu-contact']) {
+      const link = header.match(new RegExp(`<a class="${className}"[^>]*>`))[0];
+      assert.equal(link.includes('data-contact-dialog="Kontakt &amp; Anfahrt"'), !isContact);
+      assert.ok(link.includes(`href="${isContact ? '/' : '/kontakt'}"`));
+    }
     assert.equal(header.includes('href="/impressum" aria-current="page"'), page === 'impressum/index.html');
     assert.equal(header.includes('href="/datenschutz" aria-current="page"'), page === 'datenschutz/index.html');
     assert.equal(header.includes('href="#termine" aria-current="page"'), page === 'termine/index.html');
     assert.ok(footer.includes(isHome ? 'aria-label="Zurück nach oben"' : 'aria-label="Zurück zur Startseite"'));
     assert.ok(footer.includes(isContact ? '>Zur Startseite ' : '>Kontakt '));
+    assert.equal(footer.includes('data-contact-dialog="Kontakt &amp; Anfahrt"'), !isContact);
     assert.match(footer, /<span class="brand-association">Verein für dt\. Schäferhunde<\/span>\s*<span class="brand-local"><strong>Ortsgruppe Pyrbaum e\. V\.<\/strong><\/span>/);
     assert.match(footer, /<span class="brand-stamp"><span>seit<\/span> <span>1984<\/span><\/span>/);
     assert.equal(footer.includes('href="/impressum" aria-current="page"'), page === 'impressum/index.html');
@@ -85,6 +92,55 @@ test('shared and page styles do not depend on generated Astro scopes', () => {
   }
 });
 
+test('mobile layout moves contact into the menu and removes footer extras', () => {
+  const base = read('css/base.css');
+  const footer = read('layout/footer.css');
+  assert.match(base, /@media \(max-width: 760px\)[\s\S]*\.header-cta \{\s*display: none;\s*\}[\s\S]*\.mobile-menu-contact \{\s*display: flex;\s*\}/);
+  assert.match(footer, /@media \(max-width: 760px\)[\s\S]*\.footer-identity \.brand-stamp,[\s\S]*\.footer-links \.footer-contact \{\s*display: none;\s*\}/);
+  assert.match(footer, /\.site-footer \{\s*flex-direction: row;\s*align-items: center;\s*justify-content: space-between;/);
+  assert.match(footer, /\.footer-links \{\s*flex-direction: column;\s*align-items: flex-end;\s*align-self: center;\s*flex-shrink: 0;\s*gap: 0;/);
+  assert.match(footer, /\.footer-links a:not\(\.footer-contact\) \{\s*min-height: 20px;/);
+});
+
+test('mobile header keeps the menu beside the brand', () => {
+  const base = read('css/base.css');
+  assert.doesNotMatch(base, /flex-wrap:\s*wrap/);
+  assert.doesNotMatch(base, /flex-basis:\s*100%/);
+  assert.match(base, /@media \(width <= 480px\)[\s\S]*?\.site-header \.site-menu \{\s*flex-shrink: 0;/);
+  assert.match(base, /@media \(width <= 380px\)[\s\S]*?\.site-header \.brand-stamp \{\s*display: none;/);
+});
+
+test('shared header remains sticky and leaves room for anchor targets', () => {
+  const base = read('css/base.css');
+  assert.match(base, /--header-height: 82px;[\s\S]*scroll-padding-top: var\(--header-height\);/);
+  assert.match(base, /\.site-header \{\s*position: sticky;\s*top: 0;\s*z-index: 10;\s*background: var\(--paper\);/);
+  assert.match(base, /@media \(width <= 760px\) \{\s*:root \{\s*--header-height: 72px;/);
+  assert.match(base, /\.site-menu nav \{[^}]*max-height: calc\(100dvh - var\(--header-height\) - 10px\);\s*overflow-y: auto;/);
+});
+
+test('header menu closes when a navigation link is selected', () => {
+  let click;
+  const menu = {
+    open: true,
+    querySelector: () => ({ addEventListener: (type, handler) => { click = handler; } }),
+  };
+  vm.runInNewContext(read('js/header.js'), { document: { querySelector: () => menu } });
+  click({ target: { closest: () => null } });
+  assert.equal(menu.open, true);
+  click({ target: { closest: () => ({}) } });
+  assert.equal(menu.open, false);
+});
+
+test('mobile hero keeps the events card close to the actions', () => {
+  const styles = read('index.css');
+  assert.match(styles, /\.hero-intro \{[^}]*margin-bottom: 29px;/);
+  assert.match(styles, /@media \(width<=760px\) \{\s*\.hero \{\s*flex-direction: column;\s*align-items: flex-start;\s*gap: 29px;/);
+  assert.match(styles, /@media \(width<=760px\)[\s\S]*?\.hero-content \{[^}]*padding: 100px 0 0;/);
+  assert.match(styles, /@media \(width<=760px\)[\s\S]*?\.hero-note \{[^}]*position: relative;\s*bottom: auto;/);
+  assert.match(styles, /@media \(width<=760px\)[\s\S]*?\.hero-content \{[^}]*margin-left: 7%;/);
+  assert.match(styles, /@media \(width<=760px\)[\s\S]*?\.hero-note \{[^}]*margin-left: 7%;/);
+});
+
 test('sport dialog has an initial heading and links retain their visible labels', () => {
   const html = read('index.html');
   assert.match(html, /<h2 id="sport-dialog-title">Informationen zum Hundesport<\/h2>/);
@@ -95,6 +151,9 @@ test('sport dialog has an initial heading and links retain their visible labels'
 
 test('termine labels use the same presentation as other section labels', () => {
   const home = read('index.html');
+  assert.match(home, /<a class="hero-note" href="#termine" data-hero-events aria-label="Zu den nächsten Terminen">/);
+  assert.match(home, /<strong>Nächstes Training<\/strong>/);
+  assert.match(home, /<strong>Nächster Vereinstermin<\/strong>/);
   assert.match(home, /<div class="section-heading">\s*<div>\s*<p class="eyebrow eyebrow-dark"><span aria-hidden="true"><\/span> TERMINE<\/p>\s*<h2 id="events-title">Das steht <em>an\.<\/em><\/h2>\s*<\/div>\s*<p class="section-heading-copy">\s*Training, Veranstaltungen und Gelegenheiten zum Zusammensein\.\s*<\/p>\s*<\/div>/);
   assert.match(read('termine/index.html'), /<p class="events-eyebrow"><span aria-hidden="true"><\/span> TERMINE<\/p>/);
   assert.match(home, /<section class="events-section events-preview" id="termine"/);
@@ -175,7 +234,7 @@ test('all events link opens the full events dialog and preserves modified clicks
   assert.equal(bodyClasses.has('events-dialog-open'), false);
 });
 
-test('legal links open and close a modal while preserving modified clicks', () => {
+test('legal and contact links open and close a modal while preserving modified clicks', () => {
   const handlers = {};
   const bodyClasses = new Set();
   const heading = {};
@@ -189,9 +248,10 @@ test('legal links open and close a modal while preserving modified clicks', () =
     close() { this.open = false; handlers.close(); },
     addEventListener(type, listener) { handlers[type] = listener; },
   };
-  const links = ['Impressum', 'Impressum', 'Datenschutz', 'Datenschutz'].map((title) => ({
+  const links = ['Impressum', 'Impressum', 'Datenschutz', 'Datenschutz', 'Kontakt', 'Kontakt', 'Kontakt'].map((title) => ({
     href: `https://example.org/${title.toLowerCase()}`,
     textContent: title,
+    dataset: title === 'Kontakt' ? { contactDialog: 'Kontakt & Anfahrt' } : {},
     addEventListener(type, listener) { this.click = listener; },
   }));
   const elements = {
@@ -203,7 +263,7 @@ test('legal links open and close a modal while preserving modified clicks', () =
   const document = {
     querySelector: (selector) => elements[selector],
     querySelectorAll: (selector) => {
-      assert.equal(selector, '[data-imprint-dialog], [data-privacy-dialog]');
+      assert.equal(selector, '[data-imprint-dialog], [data-privacy-dialog], [data-contact-dialog]');
       return links;
     },
     body: { classList: {
@@ -220,8 +280,8 @@ test('legal links open and close a modal while preserving modified clicks', () =
     link.click({ button: 0, preventDefault() { prevented = true; } });
     assert.equal(prevented, true);
     assert.equal(frame.src, link.href);
-    assert.equal(heading.textContent, link.textContent);
-    assert.equal(frame.title, link.textContent);
+    assert.equal(heading.textContent, link.dataset.contactDialog || link.textContent);
+    assert.equal(frame.title, link.dataset.contactDialog || link.textContent);
     assert.equal(dialog.open, true);
     assert.equal(bodyClasses.has('imprint-dialog-open'), true);
 
