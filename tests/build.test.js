@@ -60,6 +60,7 @@ test('builds and serves the static site, including updates', async (t) => {
   for (const asset of ['index.css', 'css/base.css', 'kontakt/kontakt.css', '404.html']) {
     assert.equal(fs.readFileSync(path.join(output, asset), 'utf8'), read(asset));
   }
+  assert.equal(fs.readFileSync(path.join(output, 'CNAME'), 'utf8').trim(), 'svog-pyrbaum.de');
   build(output, '/website-svog-pyrbaum');
   const deployedHome = fs.readFileSync(path.join(output, 'index.html'), 'utf8');
   assert.ok(deployedHome.includes('href="/website-svog-pyrbaum/css/base.css"'));

@@ -88,6 +88,17 @@ bereitgestellt werden.
 Das Kontaktformular öffnet das lokale E-Mail-Programm; die Nachricht wird erst
 dort nach Bestätigung versendet. Es gibt keinen Formular-Backenddienst.
 
+## Custom Domain
+
+Die Seite ist für `svog-pyrbaum.de` vorbereitet. Die Datei `CNAME` im
+Projektroot wird bei jedem Build nach `dist` kopiert, damit die Domain bei jedem
+Deployment erhalten bleibt. Der Basispfad kommt im Produktiv-Workflow von
+`actions/configure-pages` und ist mit gesetzter Custom Domain leer. Das
+Dev-Deployment entfernt `CNAME` wieder.
+
+Einstellung: **Settings → Pages → Custom domain** = `svog-pyrbaum.de`. Nach
+erfolgreicher DNS-Anbindung bei STRATO kann **Enforce HTTPS** aktiviert werden.
+
 ## Dev-Deployment
 
 Über **Actions → Deploy Branch to Dev Pages → Run workflow** kann im
