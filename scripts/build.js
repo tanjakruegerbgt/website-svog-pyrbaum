@@ -12,7 +12,7 @@ const pageDirectories = pageDefinitions
 const directories = [...pageDirectories, 'images', 'css', 'js'];
 const files = [
   'index.css', 'icon.svg', 'favicon.ico', 'favicon.svg', 'robots.txt',
-  'icon.png', '404.html', 'site.webmanifest',
+  'icon.png', '404.html', 'site.webmanifest', 'CNAME',
 ];
 const inputs = [...pages, 'layout', ...directories, ...files, 'news.json', 'termine.json', 'training-pauses.json'];
 

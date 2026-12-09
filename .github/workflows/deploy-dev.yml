@@ -60,6 +60,8 @@ jobs:
           git switch --orphan "deploy-${GITHUB_RUN_ID}"
           git rm -rf . >/dev/null 2>&1 || true
           cp -R ../dist/. .
+          # Die Custom Domain gehoert nur zur Produktivseite
+          rm -f CNAME
           touch .nojekyll
 
           git add -A
