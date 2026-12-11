@@ -104,6 +104,28 @@ h2 em {
   gap: 60px;
   display: grid;
 }
+.sport-photo {
+  grid-column: 2;
+  min-height: 260px;
+  margin: 0;
+}
+.photo-placeholder {
+  box-sizing: border-box;
+  border: 1px solid #ccd2c1;
+  background: #e4e6db;
+  color: #747b69;
+  display: grid;
+  place-items: center;
+  text-align: center;
+}
+.photo-placeholder span {
+  max-width: 220px;
+  padding: 10px;
+  border: 1px solid #ccd2c1;
+  background: rgb(246 245 240 / 88%);
+  font-size: 11px;
+  line-height: 1.5;
+}
 .teamwork-copy .eyebrow,
 .training-copy .eyebrow {
   color: #7d8277;
@@ -209,6 +231,10 @@ main a:focus-visible {
   .training-layout {
     grid-template-columns: 1fr;
     gap: 20px;
+  }
+  .sport-photo {
+    grid-column: 1;
+    min-height: 210px;
   }
   .teamwork,
   .club-training {

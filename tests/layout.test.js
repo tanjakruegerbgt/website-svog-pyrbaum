@@ -51,7 +51,7 @@ for (const page of pages) {
     assert.equal(header.includes('href="/datenschutz" aria-current="page"'), page === 'datenschutz/index.html');
     assert.equal(header.includes('href="#termine" aria-current="page"'), page === 'termine/index.html');
     assert.ok(footer.includes(isHome ? 'aria-label="Zurück nach oben"' : 'aria-label="Zurück zur Startseite"'));
-    assert.ok(footer.includes(isContact ? '>Zur Startseite ' : '>Kontakt '));
+    assert.ok(footer.includes(isContact ? '>Zur Startseite</a>' : '>Kontakt</a>'));
     assert.equal(footer.includes('data-contact-dialog="Kontakt &amp; Anfahrt"'), !isContact);
     assert.match(footer, /<span class="brand-association">Verein für dt\. Schäferhunde<\/span>\s*<span class="brand-local"><strong>Ortsgruppe Pyrbaum e\. V\.<\/strong><\/span>/);
     assert.match(footer, /<span class="brand-stamp"><span>seit<\/span> <span>1984<\/span><\/span>/);
@@ -145,19 +145,48 @@ test('sport dialog has an initial heading and links retain their visible labels'
   const html = read('index.html');
   assert.match(html, /<h2 id="sport-dialog-title">Informationen zum Hundesport<\/h2>/);
   for (const sport of ['IGP', 'Rally Obedience']) {
-    assert.match(html, new RegExp(`data-sport-dialog="${sport}"\\s+aria-label="Mehr erfahren über ${sport}"\\s*>Mehr erfahren`));
+    assert.match(html, new RegExp(`data-sport-dialog="${sport}"\\s+aria-label="Mehr erfahren über ${sport}"\\s*>`));
   }
 });
 
-test('termine labels use the same presentation as other section labels', () => {
+test('primary actions use short labels without decorative arrows', () => {
+  const home = read('index.html');
+  assert.match(home, />\s*Trainingszeiten\s*<\/a\s*>/);
+  assert.match(home, />\s*Unsere Sportarten\s*<\/a\s*>/);
+  assert.match(home, />\s*Kontakt aufnehmen\s*<\/a\s*>/);
+  assert.doesNotMatch(home, /Training entdecken|Unser Hundesport|Besuch abstimmen|<span class="link-arrow"/);
+});
+
+test('sports section uses photo-led layouts instead of color cards', () => {
+  const home = read('index.html');
+  const styles = read('index.css');
+  assert.match(home, /class="photo-placeholder offer-photo"/);
+  assert.equal((home.match(/class="photo-placeholder offer-photo"/g) || []).length, 2);
+  assert.doesNotMatch(styles, /\.offer-card-dark\s*\{[^}]*background:\s*var\(--pine\)/);
+  assert.match(styles, /\.offer-card\s*\{[^}]*flex-direction:\s*column;/);
+});
+
+test('termine sections use natural headings', () => {
   const home = read('index.html');
   assert.match(home, /<a class="hero-note" href="#termine" data-hero-events aria-label="Zu den nächsten Terminen">/);
   assert.match(home, /<strong>Nächstes Training<\/strong>/);
   assert.match(home, /<strong>Nächster Vereinstermin<\/strong>/);
-  assert.match(home, /<div class="section-heading">\s*<div>\s*<p class="eyebrow eyebrow-dark"><span aria-hidden="true"><\/span> TERMINE<\/p>\s*<h2 id="events-title">Das steht <em>an\.<\/em><\/h2>\s*<\/div>\s*<p class="section-heading-copy">\s*Training, Veranstaltungen und Gelegenheiten zum Zusammensein\.\s*<\/p>\s*<\/div>/);
-  assert.match(read('termine/index.html'), /<p class="events-eyebrow"><span aria-hidden="true"><\/span> TERMINE<\/p>/);
+  assert.match(home, /<h2 id="events-title">Termine und Veranstaltungen<\/h2>/);
+  assert.match(read('termine/index.html'), /<h1 id="events-title">Termine<\/h1>/);
   assert.match(home, /<section class="events-section events-preview" id="termine"/);
   assert.match(read('termine/index.html'), /<section class="events-section events-page" id="termine"/);
+});
+
+test('authentic photo placeholders describe their intended image', () => {
+  const placeholders = [
+    [read('index.html'), 'Foto vom Vereinsgelände oder Vereinsheim'],
+    [read('igp/index.html'), 'Foto aus dem IGP-Training'],
+    [read('rally-obedience/index.html'), 'Foto aus dem Rally-Obedience-Training'],
+  ];
+  for (const [html, label] of placeholders) {
+    assert.match(html, /class="photo-placeholder[^"]*"/);
+    assert.ok(html.includes(label));
+  }
 });
 
 test('sport dialog uses the selected sport as its heading', () => {
