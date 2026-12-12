@@ -58,25 +58,25 @@ h2 em {
   display: grid;
 }
 .section-label {
-  color: #85877c;
+  color: #626b59;
   letter-spacing: 0.16em;
   padding-top: 10px;
   font-size: 9px;
   font-weight: 700;
 }
 .section-label span {
-  color: #91a84c;
+  color: #596b2b;
   margin-right: 14px;
 }
 h2 {
   font-size: clamp(38px, 4vw, 52px);
 }
 h2 em {
-  color: #91a84c;
+  color: #596b2b;
 }
 .section-intro,
 .all-teams-copy > p {
-  color: #696e64;
+  color: #626b59;
   max-width: 700px;
   margin: 17px 0 28px;
   font-size: 13px;
@@ -113,7 +113,7 @@ h2 em {
   box-sizing: border-box;
   border: 1px solid #ccd2c1;
   background: #e4e6db;
-  color: #747b69;
+  color: #626b59;
   display: grid;
   place-items: center;
   text-align: center;
@@ -128,7 +128,7 @@ h2 em {
 }
 .teamwork-copy .eyebrow,
 .training-copy .eyebrow {
-  color: #7d8277;
+  color: #626b59;
   margin-bottom: 18px;
 }
 .teamwork-copy .eyebrow > span,
@@ -141,7 +141,7 @@ h2 em {
 }
 .teamwork-copy > p:not(.eyebrow),
 .training-copy > p:not(.eyebrow) {
-  color: #696e64;
+  color: #626b59;
   max-width: 680px;
   margin: 0;
   font-size: 12px;

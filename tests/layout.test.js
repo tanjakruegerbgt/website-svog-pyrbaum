@@ -145,7 +145,7 @@ test('sport dialog has an initial heading and links retain their visible labels'
   const html = read('index.html');
   assert.match(html, /<h2 id="sport-dialog-title">Informationen zum Hundesport<\/h2>/);
   for (const sport of ['IGP', 'Rally Obedience']) {
-    assert.match(html, new RegExp(`data-sport-dialog="${sport}"\\s+aria-label="Mehr erfahren über ${sport}"\\s*>`));
+    assert.match(html, new RegExp(`data-sport-dialog="${sport}"\\s*>Mehr über ${sport}</a`));
   }
 });
 
@@ -168,7 +168,7 @@ test('sports section uses photo-led layouts instead of color cards', () => {
 
 test('termine sections use natural headings', () => {
   const home = read('index.html');
-  assert.match(home, /<a class="hero-note" href="#termine" data-hero-events aria-label="Zu den nächsten Terminen">/);
+  assert.match(home, /<a class="hero-note" href="#termine" data-hero-events>/);
   assert.match(home, /<strong>Nächstes Training<\/strong>/);
   assert.match(home, /<strong>Nächster Vereinstermin<\/strong>/);
   assert.match(home, /<h2 id="events-title">Termine und Veranstaltungen<\/h2>/);
@@ -186,6 +186,35 @@ test('authentic photo placeholders describe their intended image', () => {
   for (const [html, label] of placeholders) {
     assert.match(html, /class="photo-placeholder[^"]*"/);
     assert.ok(html.includes(label));
+    assert.doesNotMatch(html, /role="img"/);
+  }
+});
+
+test('rally obedience text colors meet minimum contrast on light backgrounds', () => {
+  const styles = read('rally-obedience/rally-obedience.css');
+  const luminance = (hex) => {
+    const channels = hex.match(/[0-9a-f]{2}/gi).map((value) => parseInt(value, 16) / 255);
+    const linear = channels.map((value) =>
+      value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+    return linear[0] * 0.2126 + linear[1] * 0.7152 + linear[2] * 0.0722;
+  };
+  const cases = [
+    ['.section-label', '#f6f5f0'],
+    ['.section-label span', '#f6f5f0'],
+    ['h2 em', '#f6f5f0'],
+    ['.section-intro', '#f6f5f0'],
+    ['.photo-placeholder', '#f4f3ed'],
+    ['.teamwork-copy .eyebrow', '#eeede6'],
+    ['.teamwork-copy > p:not(.eyebrow)', '#eeede6'],
+  ];
+  for (const [selector, background] of cases) {
+    const rule = styles.split('}').filter((block) =>
+      block.split('{')[0].split(',').some((item) => item.trim() === selector)).pop();
+    assert.ok(rule, `Missing rule for ${selector}`);
+    const color = rule.match(/(?:^|[;{])\s*color:\s*(#[0-9a-f]{6})\s*;/i);
+    assert.ok(color, `Missing color for ${selector}`);
+    const values = [luminance(color[1]), luminance(background)].sort((a, b) => b - a);
+    assert.ok((values[0] + 0.05) / (values[1] + 0.05) >= 4.5, `${selector} has insufficient contrast`);
   }
 });
 

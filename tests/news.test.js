@@ -13,8 +13,8 @@ test('renders all news articles and their content blocks', () => {
   assert.match(html, /<ul><li>Meli mit Nuri<\/li>/);
   assert.match(html, /src="\/images\/rally-obedience-turnier-2025\.jpeg"/);
   assert.match(html, /<h3 id="erfolge-fuer-die-ortsgruppe-pyrbaum">/);
-  assert.match(html, /role="img" aria-label="Platzhalter für ein Foto zum Vereinsbericht"/);
-  assert.match(html, /Foto zum Vereinsbericht folgt/);
+  assert.match(html, /<div class="news-image"><span>Foto zum Vereinsbericht folgt<\/span><\/div>/);
+  assert.doesNotMatch(html, /role="img"/);
 });
 
 test('escapes article content before inserting it into HTML', () => {
