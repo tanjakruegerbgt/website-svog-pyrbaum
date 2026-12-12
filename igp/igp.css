@@ -125,8 +125,10 @@ h2 em {
 }
 .sport-photo {
   grid-column: 2;
+  width: 100%;
   min-height: 260px;
   margin: 0;
+  object-fit: cover;
 }
 .photo-placeholder {
   box-sizing: border-box;
