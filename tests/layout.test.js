@@ -141,6 +141,21 @@ test('mobile hero keeps the events card close to the actions', () => {
   assert.match(styles, /@media \(width<=760px\)[\s\S]*?\.hero-note \{[^}]*margin-left: 7%;/);
 });
 
+test('hero image limits its horizontal crop before scaling down', () => {
+  const styles = read('index.css');
+  assert.match(styles, /\.hero \{[^}]*container-type: inline-size;/);
+  const imageRule = styles.match(/\.hero-image \{([^}]*)\}/)[1];
+  const height = Number(imageRule.match(/height: min\(100%, ([\d.]+)cqw\)/)[1]) / 100;
+  const position = Number(imageRule.match(/object-position: ([\d.]+)% 47%/)[1]) / 100;
+  assert.match(imageRule, /object-fit: cover;/);
+  const image = fs.readFileSync(path.join(root, 'images/hunde-im-herbstlaub.png'));
+  const scaledWidth = height * image.readUInt32BE(16) / image.readUInt32BE(20);
+  const crop = (scaledWidth - 1) / scaledWidth;
+  assert.ok(crop * position <= 0.4 && crop * position > 0.399);
+  assert.ok(crop * (1 - position) <= 0.0625 && crop * (1 - position) > 0.0615);
+  assert.match(styles, /@media \(width<=760px\)[\s\S]*?\.hero-image \{\s*mask-image: linear-gradient\(#000 70%, transparent\);/);
+});
+
 test('sport dialog has an initial heading and links retain their visible labels', () => {
   const html = read('index.html');
   assert.match(html, /<h2 id="sport-dialog-title">Informationen zum Hundesport<\/h2>/);

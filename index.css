@@ -21,6 +21,7 @@
   display: flex;
   position: relative;
   overflow: hidden;
+  container-type: inline-size;
 }
 .hero-image,
 .hero-shade {
@@ -30,8 +31,10 @@
   inset: 0;
 }
 .hero-image {
+  /* Limit the crop to 40% on the left and 6.25% on the right. */
+  height: min(100%, 104.70cqw);
   object-fit: cover;
-  object-position: right 47%;
+  object-position: 86.49% 47%;
 }
 .hero-shade {
   background:
@@ -526,7 +529,7 @@ h2 em {
     padding-bottom: 25px;
   }
   .hero-image {
-    object-position: calc(100% + clamp(0px, calc(760px - 100vw), 100px)) 47%;
+    mask-image: linear-gradient(#000 70%, transparent);
   }
   .hero-shade {
     background:
