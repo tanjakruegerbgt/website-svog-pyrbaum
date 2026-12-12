@@ -136,7 +136,7 @@ function renderBodyBlock(block) {
 function renderArticle(article) {
   const image = article.image
     ? `<div class="news-image"><img src="${escapeHtml(article.image)}" alt="${escapeHtml(article.imageAlt)}" loading="lazy" /></div>`
-    : '<div class="news-image"><span>Bild folgt</span></div>';
+    : '<div class="news-image"><span>Foto zum Vereinsbericht folgt</span></div>';
   const body = article.body.map(renderBodyBlock).join('');
 
   return `<article class="news-card">

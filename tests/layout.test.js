@@ -51,7 +51,7 @@ for (const page of pages) {
     assert.equal(header.includes('href="/datenschutz" aria-current="page"'), page === 'datenschutz/index.html');
     assert.equal(header.includes('href="#termine" aria-current="page"'), page === 'termine/index.html');
     assert.ok(footer.includes(isHome ? 'aria-label="Zurück nach oben"' : 'aria-label="Zurück zur Startseite"'));
-    assert.ok(footer.includes(isContact ? '>Zur Startseite ' : '>Kontakt '));
+    assert.ok(footer.includes(isContact ? '>Zur Startseite</a>' : '>Kontakt</a>'));
     assert.equal(footer.includes('data-contact-dialog="Kontakt &amp; Anfahrt"'), !isContact);
     assert.match(footer, /<span class="brand-association">Verein für dt\. Schäferhunde<\/span>\s*<span class="brand-local"><strong>Ortsgruppe Pyrbaum e\. V\.<\/strong><\/span>/);
     assert.match(footer, /<span class="brand-stamp"><span>seit<\/span> <span>1984<\/span><\/span>/);
@@ -141,23 +141,96 @@ test('mobile hero keeps the events card close to the actions', () => {
   assert.match(styles, /@media \(width<=760px\)[\s\S]*?\.hero-note \{[^}]*margin-left: 7%;/);
 });
 
+test('hero image limits its horizontal crop before scaling down', () => {
+  const styles = read('index.css');
+  assert.match(styles, /\.hero \{[^}]*container-type: inline-size;/);
+  const imageRule = styles.match(/\.hero-image \{([^}]*)\}/)[1];
+  const height = Number(imageRule.match(/height: min\(100%, ([\d.]+)cqw\)/)[1]) / 100;
+  const position = Number(imageRule.match(/object-position: ([\d.]+)% 47%/)[1]) / 100;
+  assert.match(imageRule, /object-fit: cover;/);
+  const image = fs.readFileSync(path.join(root, 'images/hunde-im-herbstlaub.png'));
+  const scaledWidth = height * image.readUInt32BE(16) / image.readUInt32BE(20);
+  const crop = (scaledWidth - 1) / scaledWidth;
+  assert.ok(crop * position <= 0.4 && crop * position > 0.399);
+  assert.ok(crop * (1 - position) <= 0.0625 && crop * (1 - position) > 0.0615);
+  assert.match(styles, /@media \(width<=760px\)[\s\S]*?\.hero-image \{\s*mask-image: linear-gradient\(#000 70%, transparent\);/);
+});
+
 test('sport dialog has an initial heading and links retain their visible labels', () => {
   const html = read('index.html');
   assert.match(html, /<h2 id="sport-dialog-title">Informationen zum Hundesport<\/h2>/);
   for (const sport of ['IGP', 'Rally Obedience']) {
-    assert.match(html, new RegExp(`data-sport-dialog="${sport}"\\s+aria-label="Mehr erfahren über ${sport}"\\s*>Mehr erfahren`));
+    assert.match(html, new RegExp(`data-sport-dialog="${sport}"\\s*>Mehr über ${sport}</a`));
   }
 });
 
-test('termine labels use the same presentation as other section labels', () => {
+test('primary actions use short labels without decorative arrows', () => {
   const home = read('index.html');
-  assert.match(home, /<a class="hero-note" href="#termine" data-hero-events aria-label="Zu den nächsten Terminen">/);
+  assert.match(home, />\s*Trainingszeiten\s*<\/a\s*>/);
+  assert.match(home, />\s*Unsere Sportarten\s*<\/a\s*>/);
+  assert.match(home, />\s*Kontakt aufnehmen\s*<\/a\s*>/);
+  assert.doesNotMatch(home, /Training entdecken|Unser Hundesport|Besuch abstimmen|<span class="link-arrow"/);
+});
+
+test('sports section uses photo-led layouts instead of color cards', () => {
+  const home = read('index.html');
+  const styles = read('index.css');
+  assert.match(home, /class="photo-placeholder offer-photo"/);
+  assert.equal((home.match(/class="photo-placeholder offer-photo"/g) || []).length, 2);
+  assert.doesNotMatch(styles, /\.offer-card-dark\s*\{[^}]*background:\s*var\(--pine\)/);
+  assert.match(styles, /\.offer-card\s*\{[^}]*flex-direction:\s*column;/);
+});
+
+test('termine sections use natural headings', () => {
+  const home = read('index.html');
+  assert.match(home, /<a class="hero-note" href="#termine" data-hero-events>/);
   assert.match(home, /<strong>Nächstes Training<\/strong>/);
   assert.match(home, /<strong>Nächster Vereinstermin<\/strong>/);
-  assert.match(home, /<div class="section-heading">\s*<div>\s*<p class="eyebrow eyebrow-dark"><span aria-hidden="true"><\/span> TERMINE<\/p>\s*<h2 id="events-title">Das steht <em>an\.<\/em><\/h2>\s*<\/div>\s*<p class="section-heading-copy">\s*Training, Veranstaltungen und Gelegenheiten zum Zusammensein\.\s*<\/p>\s*<\/div>/);
-  assert.match(read('termine/index.html'), /<p class="events-eyebrow"><span aria-hidden="true"><\/span> TERMINE<\/p>/);
+  assert.match(home, /<h2 id="events-title">Termine und Veranstaltungen<\/h2>/);
+  assert.match(read('termine/index.html'), /<h1 id="events-title">Termine<\/h1>/);
   assert.match(home, /<section class="events-section events-preview" id="termine"/);
   assert.match(read('termine/index.html'), /<section class="events-section events-page" id="termine"/);
+});
+
+test('authentic photo placeholders describe their intended image', () => {
+  const placeholders = [
+    [read('index.html'), 'Foto vom Vereinsgelände oder Vereinsheim'],
+    [read('igp/index.html'), 'Foto aus dem IGP-Training'],
+    [read('rally-obedience/index.html'), 'Foto aus dem Rally-Obedience-Training'],
+  ];
+  for (const [html, label] of placeholders) {
+    assert.match(html, /class="photo-placeholder[^"]*"/);
+    assert.ok(html.includes(label));
+    assert.doesNotMatch(html, /role="img"/);
+  }
+});
+
+test('rally obedience text colors meet minimum contrast on light backgrounds', () => {
+  const styles = read('rally-obedience/rally-obedience.css');
+  const luminance = (hex) => {
+    const channels = hex.match(/[0-9a-f]{2}/gi).map((value) => parseInt(value, 16) / 255);
+    const linear = channels.map((value) =>
+      value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+    return linear[0] * 0.2126 + linear[1] * 0.7152 + linear[2] * 0.0722;
+  };
+  const cases = [
+    ['.section-label', '#f6f5f0'],
+    ['.section-label span', '#f6f5f0'],
+    ['h2 em', '#f6f5f0'],
+    ['.section-intro', '#f6f5f0'],
+    ['.photo-placeholder', '#f4f3ed'],
+    ['.teamwork-copy .eyebrow', '#eeede6'],
+    ['.teamwork-copy > p:not(.eyebrow)', '#eeede6'],
+  ];
+  for (const [selector, background] of cases) {
+    const rule = styles.split('}').filter((block) =>
+      block.split('{')[0].split(',').some((item) => item.trim() === selector)).pop();
+    assert.ok(rule, `Missing rule for ${selector}`);
+    const color = rule.match(/(?:^|[;{])\s*color:\s*(#[0-9a-f]{6})\s*;/i);
+    assert.ok(color, `Missing color for ${selector}`);
+    const values = [luminance(color[1]), luminance(background)].sort((a, b) => b - a);
+    assert.ok((values[0] + 0.05) / (values[1] + 0.05) >= 4.5, `${selector} has insufficient contrast`);
+  }
 });
 
 test('sport dialog uses the selected sport as its heading', () => {
