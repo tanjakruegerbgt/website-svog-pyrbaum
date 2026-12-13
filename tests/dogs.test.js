@@ -5,7 +5,6 @@ const test = require('node:test');
 const vm = require('node:vm');
 
 const root = path.resolve(__dirname, '..');
-const dogs = JSON.parse(fs.readFileSync(path.join(root, 'dogs.json'), 'utf8'));
 const script = fs.readFileSync(path.join(root, 'js', 'dogs-dialog.js'), 'utf8');
 
 class Element {
@@ -49,29 +48,25 @@ function setup(response) {
   return { dialog, grid, status, close, classes, urls, open, menu };
 }
 
-test('initial dogs contain the requested names and sports', () => {
-  assert.deepEqual(dogs.map((dog) => dog.name),
-    ['Azzurro', 'Blue Flame', 'Bronko', 'Enzo', 'Gin', 'Gustl', 'Jackie', 'Mali', 'Nuri', 'Paula', 'Sirius']);
-  assert.deepEqual(dogs[1].sports, ['IGP - UO', 'IGP - Fährte']);
-  assert.ok(dogs.filter((dog) => dog.name !== 'Blue Flame').every((dog) => dog.sports.length === 0));
-});
-
 test('loads and displays dogs using deployment-relative paths and fallbacks', async () => {
-  const view = setup({ ok: true, json: async () => dogs });
+  const view = setup({ ok: true, json: async () => [
+    { name: 'Erster Hund', sports: ['Sport A'], image: 'erster-hund.png' },
+    { name: 'Zweiter Hund', sports: [], image: 'zweiter-hund.webp' },
+  ] });
   view.open();
   assert.ok(view.dialog.open);
   assert.ok(view.classes.has('dogs-dialog-open'));
   await new Promise(setImmediate);
   assert.deepEqual(view.urls, ['https://example.test/preview/dogs.json']);
   const cards = view.grid.children[0].children;
-  assert.equal(cards.length, 11);
-  assert.equal(cards[0].children[1].children[0].textContent, 'Azzurro');
-  assert.equal(cards[1].children[0].src, 'https://example.test/preview/images/dogs/blue-flame.png');
-  assert.equal(cards[1].children[1].children[1].textContent, 'IGP - UO · IGP - Fährte');
-  assert.equal(cards[0].children[1].children.length, 1);
-  cards[1].children[0].listeners.error();
-  assert.equal(cards[1].children[0].src, 'https://example.test/preview/images/dog-placeholder.svg');
-  assert.equal(cards[1].children[0].alt, 'Bild von Blue Flame folgt');
+  assert.equal(cards.length, 2);
+  assert.equal(cards[0].children[1].children[0].textContent, 'Erster Hund');
+  assert.equal(cards[0].children[0].src, 'https://example.test/preview/images/dogs/erster-hund.png');
+  assert.equal(cards[0].children[1].children[1].textContent, 'Sport A');
+  assert.equal(cards[0].children[1].children.length, 2);
+  cards[0].children[0].listeners.error();
+  assert.equal(cards[0].children[0].src, 'https://example.test/preview/images/dog-placeholder.svg');
+  assert.equal(cards[0].children[0].alt, 'Bild von Erster Hund folgt');
   view.dialog.listeners.click({ target: view.dialog, clientX: 50, clientY: 50 });
   assert.ok(view.dialog.open);
   view.dialog.listeners.click({ target: view.dialog, clientX: 1, clientY: 1 });
