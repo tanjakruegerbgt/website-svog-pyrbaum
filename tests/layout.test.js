@@ -200,6 +200,11 @@ test('authentic photo placeholders describe their intended image', () => {
   assert.match(read('index.html'), /<img\s+class="offer-photo"\s+src="\/images\/ro\.png"\s+alt="Training im Rally Obedience"\s*\/>/);
   assert.match(read('igp/index.html'), /<img\s+class="sport-photo"\s+src="\/images\/igp\.png"\s+alt="IGP-Training auf dem Vereinsgelände"\s*\/>/);
   assert.match(read('rally-obedience/index.html'), /<img\s+class="sport-photo"\s+src="\/images\/ro\.png"\s+alt="Training im Rally Obedience"\s*\/>/);
+  assert.match(read('index.html'), /<img\s+class="intro-photo"\s+src="\/images\/vereinsheim\.png"\s+alt="Vereinsheim des Hundesportvereins Pyrbaum"\s*\/>/);
+  assert.match(read('index.html'), /<img\s+class="offer-photo"\s+src="\/images\/igp\.png"\s+alt="IGP-Training auf dem Vereinsgelände"\s*\/>/);
+  assert.match(read('index.html'), /<img\s+class="offer-photo"\s+src="\/images\/ro\.png"\s+alt="Training im Rally Obedience"\s*\/>/);
+  assert.match(read('igp/index.html'), /<img\s+class="sport-photo"\s+src="\/images\/igp\.png"\s+alt="IGP-Training auf dem Vereinsgelände"\s*\/>/);
+  assert.match(read('rally-obedience/index.html'), /<img\s+class="sport-photo"\s+src="\/images\/ro\.png"\s+alt="Training im Rally Obedience"\s*\/>/);
 });
 
 test('rally obedience text colors meet minimum contrast on light backgrounds', () => {
