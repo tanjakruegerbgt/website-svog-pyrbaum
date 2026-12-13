@@ -178,6 +178,7 @@ test('sports section uses photo-led layouts instead of color cards', () => {
   assert.match(home, /class="offer-photo"\s+src="\/images\/igp\.png"/);
   assert.match(home, /class="offer-photo"\s+src="\/images\/ro\.png"/);
   assert.equal((home.match(/class="photo-placeholder offer-photo"/g) || []).length, 0);
+  assert.match(styles, /\.intro\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)\s+minmax\(0,\s*1fr\);[^}]*column-gap:\s*42px;/);
   assert.doesNotMatch(styles, /\.offer-card-dark\s*\{[^}]*background:\s*var\(--pine\)/);
   assert.match(styles, /\.offer-card\s*\{[^}]*flex-direction:\s*column;/);
 });
@@ -194,6 +195,11 @@ test('termine sections use natural headings', () => {
 });
 
 test('authentic photo placeholders describe their intended image', () => {
+  assert.match(read('index.html'), /<img\s+class="intro-photo"\s+src="\/images\/vereinsheim\.png"\s+alt="Vereinsheim des Hundesportvereins Pyrbaum"\s*\/>/);
+  assert.match(read('index.html'), /<img\s+class="offer-photo"\s+src="\/images\/igp\.png"\s+alt="IGP-Training auf dem Vereinsgelände"\s*\/>/);
+  assert.match(read('index.html'), /<img\s+class="offer-photo"\s+src="\/images\/ro\.png"\s+alt="Training im Rally Obedience"\s*\/>/);
+  assert.match(read('igp/index.html'), /<img\s+class="sport-photo"\s+src="\/images\/igp\.png"\s+alt="IGP-Training auf dem Vereinsgelände"\s*\/>/);
+  assert.match(read('rally-obedience/index.html'), /<img\s+class="sport-photo"\s+src="\/images\/ro\.png"\s+alt="Training im Rally Obedience"\s*\/>/);
   assert.match(read('index.html'), /<img\s+class="intro-photo"\s+src="\/images\/vereinsheim\.png"\s+alt="Vereinsheim des Hundesportvereins Pyrbaum"\s*\/>/);
   assert.match(read('index.html'), /<img\s+class="offer-photo"\s+src="\/images\/igp\.png"\s+alt="IGP-Training auf dem Vereinsgelände"\s*\/>/);
   assert.match(read('index.html'), /<img\s+class="offer-photo"\s+src="\/images\/ro\.png"\s+alt="Training im Rally Obedience"\s*\/>/);
