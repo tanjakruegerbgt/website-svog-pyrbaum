@@ -178,6 +178,7 @@ test('sports section uses photo-led layouts instead of color cards', () => {
   assert.match(home, /class="offer-photo"\s+src="\/images\/igp\.png"/);
   assert.match(home, /class="offer-photo"\s+src="\/images\/ro\.png"/);
   assert.equal((home.match(/class="photo-placeholder offer-photo"/g) || []).length, 0);
+  assert.match(styles, /\.intro\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)\s+minmax\(0,\s*1fr\);[^}]*column-gap:\s*42px;/);
   assert.doesNotMatch(styles, /\.offer-card-dark\s*\{[^}]*background:\s*var\(--pine\)/);
   assert.match(styles, /\.offer-card\s*\{[^}]*flex-direction:\s*column;/);
 });
