@@ -175,8 +175,9 @@ test('primary actions use short labels without decorative arrows', () => {
 test('sports section uses photo-led layouts instead of color cards', () => {
   const home = read('index.html');
   const styles = read('index.css');
-  assert.match(home, /class="photo-placeholder offer-photo"/);
-  assert.equal((home.match(/class="photo-placeholder offer-photo"/g) || []).length, 2);
+  assert.match(home, /class="offer-photo"\s+src="\/images\/igp\.png"/);
+  assert.match(home, /class="offer-photo"\s+src="\/images\/ro\.png"/);
+  assert.equal((home.match(/class="photo-placeholder offer-photo"/g) || []).length, 0);
   assert.doesNotMatch(styles, /\.offer-card-dark\s*\{[^}]*background:\s*var\(--pine\)/);
   assert.match(styles, /\.offer-card\s*\{[^}]*flex-direction:\s*column;/);
 });
@@ -193,16 +194,11 @@ test('termine sections use natural headings', () => {
 });
 
 test('authentic photo placeholders describe their intended image', () => {
-  const placeholders = [
-    [read('index.html'), 'Foto vom Vereinsgelände oder Vereinsheim'],
-    [read('igp/index.html'), 'Foto aus dem IGP-Training'],
-    [read('rally-obedience/index.html'), 'Foto aus dem Rally-Obedience-Training'],
-  ];
-  for (const [html, label] of placeholders) {
-    assert.match(html, /class="photo-placeholder[^"]*"/);
-    assert.ok(html.includes(label));
-    assert.doesNotMatch(html, /role="img"/);
-  }
+  assert.match(read('index.html'), /<img\s+class="intro-photo"\s+src="\/images\/vereinsheim\.png"\s+alt="Vereinsheim des Hundesportvereins Pyrbaum"\s*\/>/);
+  assert.match(read('index.html'), /<img\s+class="offer-photo"\s+src="\/images\/igp\.png"\s+alt="IGP-Training auf dem Vereinsgelände"\s*\/>/);
+  assert.match(read('index.html'), /<img\s+class="offer-photo"\s+src="\/images\/ro\.png"\s+alt="Training im Rally Obedience"\s*\/>/);
+  assert.match(read('igp/index.html'), /<img\s+class="sport-photo"\s+src="\/images\/igp\.png"\s+alt="IGP-Training auf dem Vereinsgelände"\s*\/>/);
+  assert.match(read('rally-obedience/index.html'), /<img\s+class="sport-photo"\s+src="\/images\/ro\.png"\s+alt="Training im Rally Obedience"\s*\/>/);
 });
 
 test('rally obedience text colors meet minimum contrast on light backgrounds', () => {

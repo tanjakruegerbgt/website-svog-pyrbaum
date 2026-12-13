@@ -192,6 +192,8 @@ h2 em {
   width: 100%;
   aspect-ratio: 16 / 10;
   margin: 0;
+  object-fit: cover;
+  border-radius: 4px;
 }
 .photo-placeholder {
   box-sizing: border-box;
@@ -287,6 +289,8 @@ h2 em {
   aspect-ratio: 16 / 9;
   width: 100%;
   margin: 0 0 22px;
+  object-fit: cover;
+  border-radius: 4px;
 }
 .offer-photo + h3 {
   margin-bottom: 12px;
