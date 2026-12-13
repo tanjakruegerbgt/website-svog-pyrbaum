@@ -33,7 +33,7 @@ for (const page of pages) {
     assert.equal(header.includes('class="brand-mark"'), !isLegal);
     assert.match(header, /<details class="site-menu">[\s\S]*<nav id="site-navigation"/);
     assert.match(header, /<svg class="menu-icon"[^>]*aria-hidden="true">[\s\S]*stroke-linecap="round"[\s\S]*<\/svg>/);
-    for (const label of ['Unser Sport', 'Der Verein', 'Trainingszeiten', 'Termine', 'News', 'Impressum', 'Datenschutz']) {
+    for (const label of ['Unser Sport', 'Unsere Hunde', 'Der Verein', 'Trainingszeiten', 'Termine', 'News', 'Impressum', 'Datenschutz']) {
       assert.match(header, new RegExp(`>${label}</a>`));
     }
     assert.ok(header.includes(isHome ? 'href="#news"' : 'href="/#news"'));
@@ -63,6 +63,8 @@ for (const page of pages) {
     assert.match(footer, /href="\/datenschutz"[^>]*data-privacy-dialog/);
     assert.match(output, /<dialog class="imprint-dialog" aria-labelledby="imprint-dialog-title">/);
     assert.match(output, /<script src="\/js\/imprint-dialog\.js" defer><\/script>/);
+    assert.match(output, /<dialog class="dogs-dialog" id="unsere-hunde" aria-labelledby="dogs-dialog-title">/);
+    assert.match(output, /<script src="\/js\/dogs-dialog\.js" defer><\/script>/);
     assert.ok(output.includes(source.match(/<main\b[\s\S]*?<\/main>/)[0]));
   });
 }

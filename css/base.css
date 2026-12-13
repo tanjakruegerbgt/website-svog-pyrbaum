@@ -32,6 +32,116 @@ body.imprint-dialog-open {
   overflow: hidden;
 }
 
+body.dogs-dialog-open {
+  overflow: hidden;
+}
+
+.dogs-dialog,
+.dogs-dialog * {
+  box-sizing: border-box;
+}
+
+.dogs-dialog {
+  width: min(1000px, 90vw);
+  max-width: none;
+  max-height: 85dvh;
+  padding: 0;
+  border: 0;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 20px 60px #0005;
+}
+
+.dogs-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.dogs-dialog::backdrop {
+  background: rgb(20 27 22 / 70%);
+}
+
+.dogs-dialog-header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 16px 8px 24px;
+}
+
+.dogs-dialog-header h2 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 24px;
+  font-weight: 400;
+}
+
+.dogs-dialog-close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: 32px;
+  line-height: 1;
+}
+
+.dogs-dialog-close:focus-visible {
+  outline: 2px solid #829b3f;
+  outline-offset: -2px;
+}
+
+.dogs-dialog-content {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px 24px 24px;
+}
+
+.dogs-dialog-status:empty {
+  display: none;
+}
+
+.dogs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 20px;
+}
+
+.dog-card {
+  min-width: 0;
+  background: #fff;
+}
+
+.dog-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  background: #e4e6dc;
+}
+
+.dog-card-content {
+  padding: 16px;
+}
+
+.dog-card h3 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 21px;
+  font-weight: 400;
+}
+
+.dog-card p {
+  margin: 8px 0 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
 .imprint-dialog {
   box-sizing: border-box;
   width: min(1000px, 75vw);

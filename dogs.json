@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Blue Flame",
+    "sports": ["Rally Obedience", "IGP - UO", "IGP - Fährte"],
+    "image": "blue-flame.webp"
+  },
+  { "name": "Paula", "sports": [], "image": "paula.webp" },
+  { "name": "Enzo", "sports": [], "image": "enzo.webp" },
+  { "name": "Jackie", "sports": [], "image": "jackie.webp" },
+  { "name": "Mali", "sports": [], "image": "mali.webp" },
+  { "name": "Nuri", "sports": [], "image": "nuri.webp" },
+  { "name": "Gin", "sports": [], "image": "gin.webp" },
+  { "name": "Gustl", "sports": [], "image": "gustl.webp" },
+  { "name": "Bronko", "sports": [], "image": "bronko.webp" },
+  { "name": "Sirius", "sports": [], "image": "sirius.webp" }
+]

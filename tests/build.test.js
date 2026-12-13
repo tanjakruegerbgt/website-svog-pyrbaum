@@ -57,6 +57,9 @@ test('builds and serves the static site, including updates', async (t) => {
       renderPage(page, source, templates));
   }
   assert.equal(fs.existsSync(path.join(output, 'news.json')), false);
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(output, 'dogs.json'), 'utf8')),
+    JSON.parse(read('dogs.json')));
+  assert.equal(fs.existsSync(path.join(output, 'images', 'dog-placeholder.svg')), true);
   for (const asset of ['index.css', 'css/base.css', 'kontakt/kontakt.css', '404.html']) {
     assert.equal(fs.readFileSync(path.join(output, asset), 'utf8'), read(asset));
   }
@@ -66,6 +69,7 @@ test('builds and serves the static site, including updates', async (t) => {
   assert.ok(deployedHome.includes('href="/website-svog-pyrbaum/css/base.css"'));
   assert.ok(deployedHome.includes('src="/website-svog-pyrbaum/images/hunde-im-herbstlaub.png"'));
   assert.ok(deployedHome.includes('src="/website-svog-pyrbaum/js/sport-dialog.js"'));
+  assert.ok(deployedHome.includes('src="/website-svog-pyrbaum/js/dogs-dialog.js"'));
   assert.ok(deployedHome.includes('href="/website-svog-pyrbaum/kontakt"'));
   const deployedContact = fs.readFileSync(path.join(output, 'kontakt', 'index.html'), 'utf8');
   assert.ok(deployedContact.includes('href="/website-svog-pyrbaum/kontakt/kontakt.css"'));
@@ -89,6 +93,9 @@ test('builds and serves the static site, including updates', async (t) => {
   assert.equal((await fetch(`${base}/js/sport-dialog.js`)).status, 200);
   assert.equal((await fetch(`${base}/js/events-dialog.js`)).status, 200);
   assert.equal((await fetch(`${base}/js/imprint-dialog.js`)).status, 200);
+  const dogs = await fetch(`${base}/dogs.json`);
+  assert.match(dogs.headers.get('content-type'), /application\/json/);
+  assert.equal((await dogs.json()).length, 10);
   assert.equal((await fetch(`${base}/termine`)).status, 200);
   assert.match(await (await fetch(`${base}/termine`)).text(), /Weihnachtsfeier/);
   assert.equal((await fetch(`${base}/js/events.js`)).status, 200);

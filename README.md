@@ -50,6 +50,18 @@ Jede `id` muss eindeutig und kleingeschrieben sein; für ein Bild zusätzlich
 Textblock mit `"type": "list"` und `"items": ["Eintrag 1", "Eintrag 2"]`
 verwendet werden.
 
+## Hunde pflegen
+
+Die Hunde für den Menüpunkt „Unsere Hunde“ stehen in `dogs.json`. Reihenfolge,
+Namen, Sportarten und Bilddateinamen können dort geändert und weitere Hunde
+ergänzt werden. `sports` ist ein Array, beispielsweise
+`["Rally Obedience", "IGP - UO", "IGP - Fährte"]`; ein leeres Array zeigt
+keine Sportart an. Fotocollagen liegen unter `images/dogs` und werden mit ihrem
+Dateinamen in `image` angegeben. Empfohlen werden quadratische Bilder mit
+800 × 800 Pixeln. Fehlt ein Bild oder kann es nicht geladen werden, erscheint
+automatisch ein neutraler Platzhalter mit „Bild folgt“. Nach Änderungen muss die Website neu
+gebaut und veröffentlicht werden.
+
 ## Termine pflegen
 
 Öffentliche Termine stehen in `termine.json`. Im Objekt `training` bezeichnet
