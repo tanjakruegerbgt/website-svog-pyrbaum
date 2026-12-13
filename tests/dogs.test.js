@@ -51,9 +51,9 @@ function setup(response) {
 
 test('initial dogs contain the requested names and sports', () => {
   assert.deepEqual(dogs.map((dog) => dog.name),
-    ['Blue Flame', 'Paula', 'Enzo', 'Jackie', 'Mali', 'Nuri', 'Gin', 'Gustl', 'Bronko', 'Sirius']);
-  assert.deepEqual(dogs[0].sports, ['Rally Obedience', 'IGP - UO', 'IGP - Fährte']);
-  assert.ok(dogs.slice(1).every((dog) => dog.sports.length === 0));
+    ['Azzurro', 'Blue Flame', 'Bronko', 'Enzo', 'Gin', 'Gustl', 'Jackie', 'Mali', 'Nuri', 'Paula', 'Sirius']);
+  assert.deepEqual(dogs[1].sports, ['IGP - UO', 'IGP - Fährte']);
+  assert.ok(dogs.filter((dog) => dog.name !== 'Blue Flame').every((dog) => dog.sports.length === 0));
 });
 
 test('loads and displays dogs using deployment-relative paths and fallbacks', async () => {
@@ -64,13 +64,14 @@ test('loads and displays dogs using deployment-relative paths and fallbacks', as
   await new Promise(setImmediate);
   assert.deepEqual(view.urls, ['https://example.test/preview/dogs.json']);
   const cards = view.grid.children[0].children;
-  assert.equal(cards.length, 10);
-  assert.equal(cards[0].children[0].src, 'https://example.test/preview/images/dogs/blue-flame.webp');
-  assert.equal(cards[0].children[1].children[1].textContent, 'Rally Obedience · IGP - UO · IGP - Fährte');
-  assert.equal(cards[1].children[1].children.length, 1);
-  cards[0].children[0].listeners.error();
-  assert.equal(cards[0].children[0].src, 'https://example.test/preview/images/dog-placeholder.svg');
-  assert.equal(cards[0].children[0].alt, 'Bild von Blue Flame folgt');
+  assert.equal(cards.length, 11);
+  assert.equal(cards[0].children[1].children[0].textContent, 'Azzurro');
+  assert.equal(cards[1].children[0].src, 'https://example.test/preview/images/dogs/blue-flame.png');
+  assert.equal(cards[1].children[1].children[1].textContent, 'IGP - UO · IGP - Fährte');
+  assert.equal(cards[0].children[1].children.length, 1);
+  cards[1].children[0].listeners.error();
+  assert.equal(cards[1].children[0].src, 'https://example.test/preview/images/dog-placeholder.svg');
+  assert.equal(cards[1].children[0].alt, 'Bild von Blue Flame folgt');
   view.dialog.listeners.click({ target: view.dialog, clientX: 50, clientY: 50 });
   assert.ok(view.dialog.open);
   view.dialog.listeners.click({ target: view.dialog, clientX: 1, clientY: 1 });
