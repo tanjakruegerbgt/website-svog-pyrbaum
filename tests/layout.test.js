@@ -36,6 +36,7 @@ for (const page of pages) {
     for (const label of ['Unser Sport', 'Unsere Hunde', 'Der Verein', 'Trainingszeiten', 'Termine', 'News', 'Impressum', 'Datenschutz']) {
       assert.match(header, new RegExp(`>${label}</a>`));
     }
+    assert.ok(header.includes(isHome ? 'href="#unsere-hunde"' : 'href="/#unsere-hunde"'));
     assert.ok(header.includes(isHome ? 'href="#news"' : 'href="/#news"'));
     assert.ok(header.includes(isHome || page === 'termine/index.html' ? 'href="#termine"' : 'href="/#termine"'));
     assert.match(header, /<span class="brand-association">Verein für dt\. Schäferhunde<\/span>\s*<span class="brand-local"><strong>Ortsgruppe Pyrbaum e\. V\.<\/strong><\/span>/);
@@ -63,8 +64,16 @@ for (const page of pages) {
     assert.match(footer, /href="\/datenschutz"[^>]*data-privacy-dialog/);
     assert.match(output, /<dialog class="imprint-dialog" aria-labelledby="imprint-dialog-title">/);
     assert.match(output, /<script src="\/js\/imprint-dialog\.js" defer><\/script>/);
-    assert.match(output, /<dialog class="dogs-dialog" id="unsere-hunde" aria-labelledby="dogs-dialog-title">/);
-    assert.match(output, /<script src="\/js\/dogs-dialog\.js" defer><\/script>/);
+    assert.doesNotMatch(output, /dogs-dialog|data-dogs-dialog/);
+    if (isHome) {
+      assert.match(output, /<section class="dogs-section section-wrap" id="unsere-hunde" aria-labelledby="dogs-title">/);
+      assert.ok(output.indexOf('id="news"') < output.indexOf('id="unsere-hunde"'));
+      assert.ok(output.indexOf('id="unsere-hunde"') < output.indexOf('id="termine"'));
+      assert.match(output, /<script src="\/js\/dogs\.js" defer><\/script>/);
+    } else {
+      assert.doesNotMatch(output, /id="unsere-hunde"/);
+      assert.doesNotMatch(output, /\/js\/dogs\.js/);
+    }
     assert.ok(output.includes(source.match(/<main\b[\s\S]*?<\/main>/)[0]));
   });
 }

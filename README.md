@@ -52,7 +52,7 @@ verwendet werden.
 
 ## Hunde pflegen
 
-Die Hunde für den Menüpunkt „Unsere Hunde“ stehen in `dogs.json`. Reihenfolge,
+Die Hunde im Bereich „Unsere Hunde“ und für den gleichnamigen Menüpunkt stehen in `dogs.json`. Reihenfolge,
 Namen, Sportarten und Bilddateinamen können dort geändert und weitere Hunde
 ergänzt werden. `sports` ist ein Array, beispielsweise
 `["Rally Obedience", "IGP - UO", "IGP - Fährte"]`; ein leeres Array zeigt

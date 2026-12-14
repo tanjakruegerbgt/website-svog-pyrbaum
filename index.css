@@ -334,6 +334,16 @@ h2 em {
   padding-top: 80px;
   padding-bottom: 90px;
 }
+.dogs-section {
+  background: #eeede6;
+  padding-top: 66px;
+  padding-bottom: 86px;
+}
+.dogs-status {
+  color: #696e64;
+  margin-bottom: 20px;
+  font-size: 13px;
+}
 .news-list {
   gap: 20px;
   display: grid;
@@ -605,6 +615,10 @@ h2 em {
     padding: 0;
   }
   .news {
+    padding-top: 60px;
+    padding-bottom: 70px;
+  }
+  .dogs-section {
     padding-top: 60px;
     padding-bottom: 70px;
   }

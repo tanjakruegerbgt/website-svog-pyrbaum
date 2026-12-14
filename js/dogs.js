@@ -3,9 +3,10 @@
   const dataUrl = new URL('../dogs.json', scriptUrl);
   const imageBase = new URL('../images/dogs/', scriptUrl);
   const placeholderUrl = new URL('../images/dog-placeholder.svg', scriptUrl).href;
-  const dialog = document.querySelector('.dogs-dialog');
-  const grid = dialog.querySelector('.dogs-grid');
-  const status = dialog.querySelector('.dogs-dialog-status');
+  const section = document.querySelector('.dogs-section');
+  const grid = section.querySelector('.dogs-grid');
+  const status = section.querySelector('.dogs-status');
+  const retry = section.querySelector('.dogs-retry');
   let loaded = false;
   let loading = false;
 
@@ -67,6 +68,7 @@
   async function loadDogs() {
     if (loaded || loading) return;
     loading = true;
+    retry.hidden = true;
     status.textContent = 'Die Hunde werden geladen …';
     try {
       const response = await fetch(dataUrl);
@@ -77,28 +79,12 @@
     } catch (error) {
       console.error('Hunde konnten nicht geladen werden:', error);
       status.textContent = 'Die Hunde konnten nicht geladen werden. Bitte versuche es später erneut.';
+      retry.hidden = false;
     } finally {
       loading = false;
     }
   }
 
-  document.querySelector('[data-dogs-dialog]').addEventListener('click', (event) => {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    dialog.showModal();
-    document.body.classList.add('dogs-dialog-open');
-    loadDogs();
-  });
-
-  dialog.querySelector('.dogs-dialog-close').addEventListener('click', () => dialog.close());
-  dialog.addEventListener('click', (event) => {
-    if (event.target !== dialog) return;
-    const bounds = dialog.getBoundingClientRect();
-    if (event.clientX < bounds.left || event.clientX > bounds.right ||
-        event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
-  });
-  dialog.addEventListener('close', () => {
-    document.body.classList.remove('dogs-dialog-open');
-    document.querySelector('.site-menu summary').focus();
-  });
+  retry.addEventListener('click', loadDogs);
+  loadDogs();
 })();
