@@ -135,7 +135,11 @@
         </div>
         <p class="dogs-status" role="status">Die Hunde werden geladen …</p>
         <button class="dogs-retry" type="button" hidden>Erneut versuchen</button>
-        <div class="dogs-grid"></div>
+        <div class="dogs-carousel">
+          <button class="dogs-nav dogs-prev" type="button" aria-label="Vorherige Hunde anzeigen">&#8249;</button>
+          <div class="dogs-grid" role="group" aria-label="Unsere Hunde"></div>
+          <button class="dogs-nav dogs-next" type="button" aria-label="Nächste Hunde anzeigen">&#8250;</button>
+        </div>
       </section>
       <section class="events-section events-preview" id="termine" aria-labelledby="events-title">
         <div class="events-inner">
