@@ -125,7 +125,11 @@
             <h2 id="news-title">Neues aus dem Vereinsleben</h2>
           </div>
         </div>
-        <div class="news-list"><!-- news:articles --></div>
+        <div class="news-carousel" data-carousel>
+          <button class="carousel-nav news-prev" type="button" data-carousel-prev aria-label="Vorherigen Bericht anzeigen">&#8249;</button>
+          <div class="news-list" data-carousel-track role="group" aria-label="Neues aus dem Vereinsleben"><!-- news:articles --></div>
+          <button class="carousel-nav news-next" type="button" data-carousel-next aria-label="Nächsten Bericht anzeigen">&#8250;</button>
+        </div>
       </section>
       <section class="dogs-section section-wrap" id="unsere-hunde" aria-labelledby="dogs-title">
         <div class="section-heading">
@@ -210,6 +214,7 @@
       </div>
     </dialog>
     <script src="/js/dogs.js" defer></script>
+    <script src="/js/carousel.js" defer></script>
     <script src="/js/sport-dialog.js" defer></script>
     <script src="/js/events-dialog.js" defer></script>
     <script src="/js/events.js" defer></script>
