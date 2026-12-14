@@ -17,6 +17,7 @@
     </summary>
     <nav id="site-navigation" aria-label="Hauptnavigation">
       <a href="{{navPrefix}}#angebot">Unser Sport</a>
+      <a href="#unsere-hunde" data-dogs-dialog>Unsere Hunde</a>
       <a href="{{navPrefix}}#verein">Der Verein</a>
       <a href="{{navPrefix}}#training">Trainingszeiten</a>
       <a href="{{eventsHref}}"{{eventsCurrent}}>Termine</a>
@@ -28,4 +29,15 @@
   </details>
   <a class="header-cta" href="{{ctaHref}}"{{contactDialog}}>{{ctaText}}</a>
 </header>
+<dialog class="dogs-dialog" id="unsere-hunde" aria-labelledby="dogs-dialog-title">
+  <div class="dogs-dialog-header">
+    <h2 id="dogs-dialog-title">Unsere Hunde</h2>
+    <button type="button" class="dogs-dialog-close" aria-label="Dialog schließen" autofocus>&times;</button>
+  </div>
+  <div class="dogs-dialog-content">
+    <p class="dogs-dialog-status" role="status">Die Hunde werden geladen …</p>
+    <div class="dogs-grid"></div>
+  </div>
+</dialog>
 <script src="/js/header.js" defer></script>
+<script src="/js/dogs-dialog.js" defer></script>
