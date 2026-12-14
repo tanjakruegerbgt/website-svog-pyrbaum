@@ -13,6 +13,7 @@ const types = {
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
   '.webp': 'image/webp',
+  '.mp4': 'video/mp4',
   '.json': 'application/json; charset=utf-8',
   '.ico': 'image/x-icon',
   '.txt': 'text/plain; charset=utf-8',
@@ -84,6 +85,59 @@ function sendVersion(req, res, version) {
 function sendFile(req, res, resolved, version) {
   const { file, found } = resolved;
   const type = types[path.extname(file).toLowerCase()] || 'application/octet-stream';
+  if (found && type.startsWith('video/')) {
+    const size = fs.statSync(file).size;
+    const range = req.headers.range;
+    const match = range && /^bytes=(\d*)-(\d*)$/.exec(range);
+    if (match && (match[1] || match[2])) {
+      let start = match[1] ? Number(match[1]) : Math.max(size - Number(match[2]), 0);
+      let end = match[2] && match[1] ? Math.min(Number(match[2]), size - 1) : size - 1;
+      if (start >= size || start > end) {
+        res.writeHead(416, {
+          'Accept-Ranges': 'bytes',
+          'Content-Range': `bytes */${size}`,
+        });
+        res.end();
+        return;
+      }
+      res.writeHead(206, {
+        'Accept-Ranges': 'bytes',
+        'Content-Length': end - start + 1,
+        'Content-Range': `bytes ${start}-${end}/${size}`,
+        'Content-Type': type,
+      });
+      if (req.method === 'HEAD') {
+        res.end();
+        return;
+      }
+      const stream = fs.createReadStream(file, { start, end });
+      stream.on('error', (error) => {
+        console.error('Video konnte nicht gelesen werden:', error);
+        if (!res.headersSent) res.writeHead(500);
+        res.destroy(error);
+      });
+      stream.pipe(res);
+      return;
+    }
+
+    res.writeHead(200, {
+      'Accept-Ranges': 'bytes',
+      'Content-Length': size,
+      'Content-Type': type,
+    });
+    if (req.method === 'HEAD') {
+      res.end();
+      return;
+    }
+    const stream = fs.createReadStream(file);
+    stream.on('error', (error) => {
+      console.error('Video konnte nicht gelesen werden:', error);
+      if (!res.headersSent) res.writeHead(500);
+      res.destroy(error);
+    });
+    stream.pipe(res);
+    return;
+  }
   res.writeHead(found ? 200 : 404, { 'Content-Type': type });
   if (req.method === 'HEAD') {
     res.end();

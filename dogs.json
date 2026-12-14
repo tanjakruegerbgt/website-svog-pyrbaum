@@ -6,12 +6,12 @@
     "image": "blue-flame.png"
   },
   { "name": "Bronko", "sports": ["RO"], "image": "bronko.webp" },
-  { "name": "Enzo", "sports": ["RO Klasse3", "IBGH2"], "image": "enzo.webp" },
-  { "name": "Gin", "sports": ["RO Klasse1"], "image": "gin.webp" },
+  { "name": "Enzo", "sports": ["RO Klasse3", "IBGH2"], "image": "enzo.png" },
+  { "name": "Gin", "sports": ["RO Klasse1"], "image": "gin.png" },
   { "name": "Gustl", "sports": ["IGP2", "RO"], "image": "gustl.webp" },
-  { "name": "Jackie", "sports": ["FP2", "UO (UPR2)"], "image": "jackie.webp" },
+  { "name": "Jackie", "sports": ["FP2", "UO (UPR2)"], "image": "jackie.png" },
   { "name": "Mali", "sports": ["RO Klasse3"], "image": "mali.webp" },
   { "name": "Nuri", "sports": ["RO Klasse3", "BH"], "image": "nuri.webp" },
-  { "name": "Paula", "sports": ["RO Klasse3", "IBGH2"], "image": "paula.webp" },
+  { "name": "Paula", "sports": ["RO Klasse3", "IBGH2"], "image": "paula.png" },
   { "name": "Sirius", "sports": [], "image": "sirius.webp" }
 ]
