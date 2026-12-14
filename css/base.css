@@ -117,7 +117,8 @@ body.dogs-dialog-open {
   background: #fff;
 }
 
-.dog-card img {
+.dog-card img,
+.dog-card video {
   display: block;
   width: 100%;
   aspect-ratio: 1;

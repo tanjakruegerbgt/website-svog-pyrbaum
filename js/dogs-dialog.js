@@ -13,7 +13,8 @@
     if (!Array.isArray(dogs) || dogs.some((dog) =>
       !dog || typeof dog.name !== 'string' || !Array.isArray(dog.sports) ||
       dog.sports.some((sport) => typeof sport !== 'string') ||
-      (dog.image != null && typeof dog.image !== 'string'))) {
+      (dog.image != null && typeof dog.image !== 'string') ||
+      (dog.video != null && typeof dog.video !== 'string'))) {
       throw new Error('Ungültige Hundedaten');
     }
 
@@ -21,17 +22,30 @@
     for (const dog of dogs) {
       const card = document.createElement('article');
       card.className = 'dog-card';
-      const image = document.createElement('img');
-      image.alt = `Foto von ${dog.name}`;
-      image.addEventListener('error', () => {
-        image.alt = `Bild von ${dog.name} folgt`;
-        image.src = placeholderUrl;
-      }, { once: true });
-      if (dog.image && /^[^/\\?#]+$/.test(dog.image) && dog.image !== '.' && dog.image !== '..') {
-        image.src = new URL(encodeURIComponent(dog.image), imageBase).href;
+      let media;
+      if (dog.video && /^[^/\\?#]+$/.test(dog.video) && dog.video !== '.' && dog.video !== '..') {
+        media = document.createElement('video');
+        media.autoplay = true;
+        media.controls = true;
+        media.loop = true;
+        media.muted = true;
+        media.playsInline = true;
+        media.poster = placeholderUrl;
+        media.setAttribute('aria-label', `Video von ${dog.name}`);
+        media.src = new URL(encodeURIComponent(dog.video), imageBase).href;
       } else {
-        image.alt = `Bild von ${dog.name} folgt`;
-        image.src = placeholderUrl;
+        media = document.createElement('img');
+        media.alt = `Foto von ${dog.name}`;
+        media.addEventListener('error', () => {
+          media.alt = `Bild von ${dog.name} folgt`;
+          media.src = placeholderUrl;
+        }, { once: true });
+        if (dog.image && /^[^/\\?#]+$/.test(dog.image) && dog.image !== '.' && dog.image !== '..') {
+          media.src = new URL(encodeURIComponent(dog.image), imageBase).href;
+        } else {
+          media.alt = `Bild von ${dog.name} folgt`;
+          media.src = placeholderUrl;
+        }
       }
 
       const content = document.createElement('div');
@@ -44,7 +58,7 @@
         sports.textContent = dog.sports.join(' · ');
         content.append(sports);
       }
-      card.append(image, content);
+      card.append(media, content);
       cards.append(card);
     }
     grid.replaceChildren(cards);

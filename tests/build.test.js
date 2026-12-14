@@ -86,6 +86,18 @@ test('builds and serves the static site, including updates', async (t) => {
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   t.after(() => new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve())));
   const base = `http://127.0.0.1:${server.address().port}`;
+  const videoRange = await fetch(`${base}/images/dogs/jackie.mp4`, {
+    headers: { Range: 'bytes=0-15' },
+  });
+  assert.equal(videoRange.status, 206);
+  assert.equal(videoRange.headers.get('content-type'), 'video/mp4');
+  assert.equal(videoRange.headers.get('accept-ranges'), 'bytes');
+  assert.match(videoRange.headers.get('content-range'), /^bytes 0-15\/\d+$/);
+  assert.equal((await videoRange.arrayBuffer()).byteLength, 16);
+  const invalidVideoRange = await fetch(`${base}/images/dogs/jackie.mp4`, {
+    headers: { Range: 'bytes=999999999-' },
+  });
+  assert.equal(invalidVideoRange.status, 416);
   const page = await fetch(`${base}/kontakt?test=1`);
   assert.equal(page.status, 200);
   assert.match(await page.text(), /<header\b/);

@@ -14,6 +14,7 @@ class Element {
     this.textContent = '';
   }
   addEventListener(type, handler) { this.listeners[type] = handler; }
+  setAttribute(name, value) { this[name] = value; }
   append(...children) { this.children.push(...children); }
   replaceChildren(...children) { this.children = children; }
 }
@@ -93,6 +94,22 @@ test('renders new dogs safely and uses the placeholder when no image is supplied
   assert.equal(cards[0].children[0].alt, 'Bild von <Hund> folgt');
   assert.equal(cards[1].children[0].src, 'https://example.test/preview/images/dogs/neuer-hund.webp');
   assert.equal(cards[1].children[0].alt, 'Foto von Neuer Hund');
+});
+
+test('renders a dog video with controls and a deployment-relative URL', async () => {
+  const view = setup({ ok: true, json: async () => [
+    { name: 'Jackie', sports: ['FP2'], video: 'jackie.mp4' },
+  ] });
+  view.open();
+  await new Promise(setImmediate);
+  const video = view.grid.children[0].children[0].children[0];
+  assert.equal(video.src, 'https://example.test/preview/images/dogs/jackie.mp4');
+  assert.equal(video.autoplay, true);
+  assert.equal(video.controls, true);
+  assert.equal(video.loop, true);
+  assert.equal(video.muted, true);
+  assert.equal(video.playsInline, true);
+  assert.equal(video['aria-label'], 'Video von Jackie');
 });
 
 test('placeholder displays a visible message', () => {
