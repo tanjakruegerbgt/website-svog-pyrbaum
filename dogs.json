@@ -1,5 +1,5 @@
 [
-  { "name": "Azzurro", "sports": ["RO", "BH"], "image": "azzurro.webp" },
+  { "name": "Azzurro", "sports": ["RO", "BH"], "image": "azzurro.png" },
   {
     "name": "Blue Flame",
     "sports": ["IGP2"],
@@ -7,7 +7,7 @@
   },
   { "name": "Bronko", "sports": ["RO"], "image": "bronko.png" },
   { "name": "Enzo", "sports": ["RO Klasse3", "IBGH 2"], "image": "enzo.png" },
-  { "name": "Gin", "sports": ["IGP 2", "RO Klasse 1"], "image": "gin.png" },
+  { "name": "Gin", "sports": ["IGP 1", "RO Klasse 1"], "image": "gin.png" },
   { "name": "Gustl", "sports": ["IGP2", "RO"], "image": "gustl.png" },
   { "name": "Jackie", "sports": ["FP 2", "UPR 2"], "image": "jackie.png" },
   { "name": "Malli", "sports": ["RO Klasse 3"], "image": "malli.png" },
@@ -15,5 +15,7 @@
   { "name": "Nuri", "sports": ["RO Klasse 3", "BH"], "image": "nuri.png" },
   { "name": "Paula", "sports": ["RO Klasse 3", "IBGH 2"], "image": "paula.png" },
   { "name": "Placido", "sports": ["IBGH 2", "RO"], "image": "placido.png" },
-  { "name": "Sirius", "sports": [], "image": "sirius.png" }
+  { "name": "Quinn", "sports": [], "image": "quinn.png" },
+  { "name": "Sirius", "sports": [], "image": "sirius.png" },
+  { "name": "Yuna", "sports": [], "image": "yuna.png" }
 ]
