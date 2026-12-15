@@ -17,6 +17,7 @@ class Element {
   setAttribute(name, value) { this[name] = value; }
   append(...children) { this.children.push(...children); }
   replaceChildren(...children) { this.children = children; }
+  querySelector() { return null; }
 }
 
 function setup(responses) {
@@ -38,6 +39,7 @@ function setup(responses) {
   let responseIndex = 0;
   vm.runInNewContext(script, {
     document, URL, console: { error() {} },
+    window: { matchMedia: () => ({ matches: false }), addEventListener() {} },
     fetch: async (url) => {
       urls.push(url.href);
       return responses[Math.min(responseIndex++, responses.length - 1)];

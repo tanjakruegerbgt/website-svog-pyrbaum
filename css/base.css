@@ -59,6 +59,79 @@ body.imprint-dialog-open {
   gap: 20px;
 }
 
+.dogs-carousel {
+  position: relative;
+}
+
+.dogs-nav {
+  display: none;
+}
+
+@media (width<=760px) {
+  .dogs-grid {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 0;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .dogs-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .dog-card {
+    flex: 0 0 78%;
+    scroll-snap-align: start;
+  }
+
+  .dogs-nav {
+    position: absolute;
+    top: calc((100vw * 0.86 * 0.78) / 2 - 24px);
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    padding: 0 0 4px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--pine);
+    color: var(--lime);
+    cursor: pointer;
+    font-size: 30px;
+    line-height: 1;
+    box-shadow: 0 2px 8px #0004;
+  }
+
+  .dogs-nav:focus-visible {
+    outline: 2px solid #829b3f;
+    outline-offset: 3px;
+  }
+
+  .dogs-nav:disabled {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .dogs-prev {
+    left: 6px;
+  }
+
+  .dogs-next {
+    right: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dogs-grid {
+    scroll-behavior: auto;
+  }
+}
+
 .dog-card {
   min-width: 0;
   background: #fff;
