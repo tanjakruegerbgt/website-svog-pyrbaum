@@ -63,6 +63,7 @@
       cards.append(card);
     }
     grid.replaceChildren(cards);
+    updateNav();
   }
 
   async function loadDogs() {
@@ -84,6 +85,27 @@
       loading = false;
     }
   }
+
+  const prev = section.querySelector('.dogs-prev');
+  const next = section.querySelector('.dogs-next');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function updateNav() {
+    const max = grid.scrollWidth - grid.clientWidth;
+    prev.disabled = grid.scrollLeft <= 1;
+    next.disabled = grid.scrollLeft >= max - 1;
+  }
+
+  function scrollCards(direction) {
+    const card = grid.querySelector('.dog-card');
+    const step = card ? card.getBoundingClientRect().width + 14 : grid.clientWidth;
+    grid.scrollBy({ left: direction * step, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+  }
+
+  prev.addEventListener('click', () => scrollCards(-1));
+  next.addEventListener('click', () => scrollCards(1));
+  grid.addEventListener('scroll', updateNav, { passive: true });
+  window.addEventListener('resize', updateNav);
 
   retry.addEventListener('click', loadDogs);
   loadDogs();
