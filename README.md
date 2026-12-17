@@ -126,3 +126,35 @@ Für das Deployment benötigt das produktive Repository das Actions-Secret
 Inhalt des Dev-Repositories lesen und in den Branch `gh-pages` schreiben dürfen.
 Im Dev-Repository muss GitHub Pages für den Branch `gh-pages` des Repository-Roots
 aktiviert sein.
+
+## Mitgliederbereich: Protokolle
+
+Die Seite `/mitglieder` zeigt Protokolle nur nach Anmeldung (ein gemeinsamer
+Benutzername und ein Passwort für alle Mitglieder). Die Seite ist nicht
+verlinkt und mit `noindex` markiert. Die Protokolle liegen verschlüsselt
+(AES-256-GCM, Schlüssel per PBKDF2 aus `Benutzer:Passwort`) in
+`mitglieder/protokolle.enc.json` und werden im Browser entschlüsselt. Ohne
+Zugangsdaten ist der Inhalt auch im Quelltext nicht lesbar. Ein einfaches
+gemeinsames Passwort bietet nur begrenzten Schutz; wählt ein langes Passwort.
+
+### Neues Protokoll bereitstellen
+
+1. Datei in `protokolle-klartext/` anlegen, Name `JJJJ-MM-TT-name.md`
+   (z. B. `2026-09-12-vorstandssitzung.md`). Die erste Zeile ist der Titel
+   (`# Titel`). Im Text gelten: `## Überschrift`, `- Listenpunkt`, sonst
+   Absätze (durch Leerzeile getrennt). Es wird kein HTML interpretiert.
+2. Alle Protokolle (auch ältere, sie bilden die Historie) verschlüsseln:
+   `npm run protokolle`. Benutzername und Passwort werden abgefragt oder per
+   Umgebungsvariablen `PROTOKOLL_BENUTZER` und `PROTOKOLL_PASSWORT` gesetzt.
+   Immer dieselben Zugangsdaten verwenden.
+3. `mitglieder/protokolle.enc.json` committen und veröffentlichen.
+
+Der Ordner `protokolle-klartext/` ist per `.gitignore` vom Einchecken
+ausgenommen (nur die zwei Beispielprotokolle sind ausgenommen von der Regel).
+Bewahrt die Klartext-Dateien sicher auf, sie sind die Quelle für spätere
+Verschlüsselungen. Zugangsdaten ändern: Skript mit neuen Daten erneut
+ausführen und die Daten an die Mitglieder weitergeben.
+
+Die mitgelieferten Beispielprotokolle sind mit den Mitglieder-Zugangsdaten
+verschlüsselt (Benutzer `svog-pyrbaum`). Vor dem Produktivbetrieb
+Beispieldateien löschen und echte Protokolle anlegen und neu verschlüsseln.

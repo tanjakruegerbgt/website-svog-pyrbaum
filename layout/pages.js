@@ -29,6 +29,10 @@ const pageDefinitions = [
     kind: 'contact',
   },
   {
+    path: 'mitglieder/index.html',
+    styles: ['css/base.css', 'mitglieder/mitglieder.css'],
+  },
+  {
     path: 'rally-obedience/index.html',
     styles: ['css/base.css', 'rally-obedience/rally-obedience.css'],
   },

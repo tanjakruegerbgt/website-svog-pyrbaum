@@ -1,0 +1,72 @@
+.members {
+  padding: 72px 0 90px;
+}
+.members .section-inner {
+  width: min(86%, 820px);
+  margin: 0 auto;
+}
+.members .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  letter-spacing: 0.17em;
+  font-size: 9px;
+  font-weight: 700;
+}
+.members .eyebrow > span {
+  background: #829b3f;
+  border-radius: 50%;
+  width: 7px;
+  height: 7px;
+}
+.members h1 {
+  margin: 0 0 32px;
+  font-family: Georgia, Times New Roman, serif;
+  font-weight: 400;
+  font-size: clamp(40px, 6vw, 64px);
+}
+.login-card {
+  display: grid;
+  gap: 10px;
+  max-width: 380px;
+}
+.login-card input,
+#protocol-select {
+  padding: 10px 12px;
+  border: 1px solid #c9ccc0;
+  border-radius: 6px;
+  font: inherit;
+  width: 100%;
+  box-sizing: border-box;
+}
+.login-card button {
+  margin-top: 8px;
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 6px;
+  background: #1f3a2b;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+#login-status[data-error] {
+  color: #a02828;
+}
+#protocol-view {
+  margin-top: 32px;
+  color: #3d443a;
+  line-height: 1.8;
+}
+#protocol-view h2 {
+  font-size: 32px;
+  margin: 0 0 6px;
+}
+#protocol-view h3 {
+  margin: 28px 0 8px;
+}
+#protocol-view .protocol-date {
+  color: #74796f;
+  font-size: 13px;
+  margin: 0 0 16px;
+}

@@ -6,3 +6,7 @@ dist
 .cache
 .idea/
 *.iml
+# Klartext-Protokolle nie einchecken (nur verschlüsselt in mitglieder/)
+protokolle-klartext/*
+!protokolle-klartext/*-jahreshauptversammlung.md
+!protokolle-klartext/*-vorstandssitzung.md

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#f6f5f0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Mitgliederbereich – Hundesport Pyrbaum</title>
+    <!-- layout:page-styles -->
+    <!-- layout:footer-style -->
+  </head>
+  <body>
+    <!-- layout:header -->
+    <main>
+      <section class="members" aria-labelledby="members-title">
+        <div class="section-inner">
+          <p class="eyebrow"><span></span> MITGLIEDERBEREICH</p>
+          <h1 id="members-title">Protokolle</h1>
+          <form id="login-form" class="login-card">
+            <p id="login-status">
+              Bitte meldet euch mit den Zugangsdaten für Mitglieder an.
+            </p>
+            <label for="login-user">Benutzername</label>
+            <input id="login-user" type="text" autocomplete="username" required />
+            <label for="login-password">Passwort</label>
+            <input id="login-password" type="password" autocomplete="current-password" required />
+            <button type="submit">Anmelden</button>
+          </form>
+          <div id="protocols" hidden>
+            <label for="protocol-select">Protokoll auswählen</label>
+            <select id="protocol-select"></select>
+            <article id="protocol-view" aria-live="polite"></article>
+          </div>
+        </div>
+      </section>
+    </main>
+    <!-- layout:footer -->
+    <script src="/js/mitglieder.js"></script>
+  </body>
+</html>
